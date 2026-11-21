@@ -1,3 +1,5 @@
+import type { NdaArchitectureSpec } from "./home";
+
 export type ProjectDetailNavLink = {
   label: string;
   href: string;
@@ -54,6 +56,8 @@ export type ProjectDetailPageData = {
   backHref: string;
   backLabel: string;
   navLinks: ProjectDetailNavLink[];
+  visualMode?: "image" | "nda-schematic";
+  ndaSpec?: NdaArchitectureSpec;
   hero: {
     tags: string[];
     title: string;
@@ -81,7 +85,7 @@ export type ProjectDetailPageData = {
   challenge?: ProjectDetailChallenge;
   techStack: (string | ProjectDetailTechItem)[];
   capabilities: ProjectDetailCapability[];
-  showcase: {
+  showcase?: {
     title: string;
     visualTitle: string;
     visualDescription: string;

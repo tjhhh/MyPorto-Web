@@ -1,5 +1,11 @@
+"use client";
+
+import { useId, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, Menu, X } from "lucide-react";
+import { BrandMonogram } from "@/app/_components/ui/BrandMonogram";
+import { useNavbarEffects } from "@/app/_components/home/useNavbarEffects";
+import styles from "@/app/_components/home/Navbar.module.css";
 
 type ProjectDetailNavbarLink = {
   label: string;
@@ -22,75 +28,107 @@ export function ProjectDetailNavbar({
   navLinks,
   backHref = "/#projects",
   backLabel = "Monograph Index",
-  sectionLabel = "Detail Monograph",
   chapterNumber = "01",
-  totalChapters = "06",
+  totalChapters = "07",
   liveUrl,
 }: Readonly<ProjectDetailNavbarProps>) {
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavId = useId();
+  const { activeHref, isFloating, isMobileMenuOpen, setIsMobileMenuOpen } =
+    useNavbarEffects({ links: navLinks, headerRef, menuButtonRef });
+
   return (
-    <header className="sticky top-0 z-50 border-b border-milky-white/10 bg-obsidian/95 backdrop-blur-md text-cream-dark">
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-8 md:py-3.5">
-        {/* Left: Monograph imprint & Chapter Stamp */}
-        <div className="flex items-center gap-3 min-w-0">
+    <header
+      ref={headerRef}
+      className={`${styles.header} ${isFloating ? styles.floating : ""}`}
+      data-floating={isFloating}
+    >
+      <div className={styles.shell}>
+        <div className={styles.content}>
           <Link
             href="/#projects"
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center border border-beige/30 bg-maroon text-milky-white font-display text-[12px] font-bold transition-transform hover:scale-105"
-            title="Return to Selected Works"
+            className={`${styles.brand} min-w-0`}
+            aria-label={`${projectName}, Chapter ${chapterNumber} of ${totalChapters} - return to Selected Works`}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
-            {chapterNumber}
+            <BrandMonogram size={34} />
+            <span className="max-w-[130px] truncate sm:max-w-[220px]">
+              {projectName}
+            </span>
           </Link>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-cream-dark/50">
-                CHAPTER {chapterNumber} OF {totalChapters}
-              </span>
-              <span className="hidden sm:inline-block h-1 w-1 rounded-full bg-emerald-400/80" />
-              <span className="hidden sm:inline-block font-mono text-[9px] uppercase tracking-[0.14em] text-emerald-400/80">
-                SYSTEM ARCHIVE
-              </span>
-            </div>
-            <h1 className="truncate font-display text-[16px] sm:text-[18px] font-bold text-milky-white tracking-tight">
-              {projectName}
-            </h1>
+          <nav aria-label="Case study sections" className={styles.desktopNav}>
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={activeHref === link.href ? "location" : undefined}
+                className={styles.navLink}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className={styles.actions}>
+            {liveUrl && (
+              <a
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Launch live deployment (opens in a new tab)"
+                className={styles.resume}
+              >
+                <span className="hidden sm:inline">Launch</span>
+                <ArrowUpRight aria-hidden="true" size={15} />
+              </a>
+            )}
+            <Link href={backHref} className={styles.resume}>
+              <ArrowLeft aria-hidden="true" size={15} />
+              <span className="hidden sm:inline">{backLabel}</span>
+              <span className="sm:hidden">Back</span>
+            </Link>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls={mobileNavId}
+              aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+              className={styles.menuButton}
+            >
+              <span>{isMobileMenuOpen ? "Close" : "Menu"}</span>
+              {isMobileMenuOpen ? (
+                <X aria-hidden="true" size={15} />
+              ) : (
+                <Menu aria-hidden="true" size={15} />
+              )}
+            </button>
           </div>
         </div>
 
-        {/* Middle: In-Page Anchor Navigation */}
-        <nav className="hidden lg:flex items-center gap-6 font-mono text-[10px] tracking-[0.16em] uppercase">
-          {navLinks.map((link, idx) => (
-            <a
-              key={link.label}
-              className="text-cream-dark/65 transition-colors duration-200 hover:text-milky-white flex items-center gap-1.5"
-              href={link.href}
-            >
-              <span className="text-cream-dark/35">0{idx + 1}.</span>
-              <span>{link.label}</span>
-            </a>
-          ))}
-        </nav>
-
-        {/* Right: Quick Action & Return Triggers */}
-        <div className="flex items-center gap-2.5 flex-shrink-0">
-          {liveUrl && (
-            <a
-              href={liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 border border-maroon bg-maroon px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] uppercase text-milky-white transition-all duration-300 hover:bg-maroon-glow hover:border-maroon-glow"
-            >
-              <span>Launch</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          )}
-
-          <Link
-            href={backHref}
-            className="inline-flex items-center gap-1.5 border border-cream-dark/25 bg-transparent px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-cream-dark transition-all duration-300 hover:border-maroon hover:bg-maroon hover:text-milky-white"
-          >
-            <ArrowLeft className="h-3 w-3" />
-            <span>{backLabel}</span>
-          </Link>
+        <div
+          id={mobileNavId}
+          inert={!isMobileMenuOpen}
+          className={`${styles.mobileMenu} ${isMobileMenuOpen ? styles.menuOpen : ""}`}
+        >
+          <div className={styles.menuClip}>
+            <nav aria-label="Mobile case study navigation" className={styles.mobileNav}>
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  aria-current={activeHref === link.href ? "location" : undefined}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={styles.mobileLink}
+                >
+                  <span>{link.label}</span>
+                  <ArrowDownRight aria-hidden="true" size={16} />
+                </a>
+              ))}
+            </nav>
+          </div>
         </div>
       </div>
     </header>

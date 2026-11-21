@@ -1,21 +1,30 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type TouchEvent,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  X,
-  ExternalLink,
   ArrowRight,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
+  ImageOff,
+  X,
   ZoomIn,
   ZoomOut,
-  Sparkles,
 } from "lucide-react";
 import type { Project, ProjectTechIconMap } from "@/app/_types/home";
 import { projectsRegistry } from "@/app/_data/projects-registry";
+import { NdaArchitecturePlate } from "@/app/_components/ui/NdaArchitecturePlate";
+import styles from "./ProjectDetailModal.module.css";
 
 interface ProjectDetailModalProps {
   project: Project | null;
@@ -24,498 +33,529 @@ interface ProjectDetailModalProps {
   techIcons?: ProjectTechIconMap;
 }
 
-export function ProjectDetailModal({
-  project,
-  isOpen,
-  onClose,
-  techIcons,
-}: ProjectDetailModalProps) {
-  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
-  const [isZoomed, setIsZoomed] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
-  const [mounted, setMounted] = useState(false);
+type GalleryImage = { src: string; caption: string };
+type Direction = -1 | 1;
 
-  // Close animation handler
-  const handleClose = useCallback(() => {
-    setIsClosing(true);
-    setTimeout(() => {
-      setIsClosing(false);
-      onClose();
-    }, 280);
-  }, [onClose]);
+function lockPageScroll() {
+  const root = document.documentElement;
+  const body = document.body;
+  const properties = [
+    [root, "overflow-x"],
+    [root, "overflow-y"],
+    [body, "overflow-x"],
+    [body, "overflow-y"],
+    [body, "padding-right"],
+  ] as const;
+  const original = properties.map(([element, property]) => ({
+    element,
+    property,
+    value: element.style.getPropertyValue(property),
+    priority: element.style.getPropertyPriority(property),
+  }));
+  const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
+  const bodyPadding = parseFloat(window.getComputedStyle(body).paddingRight) || 0;
 
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return;
-
-      if (e.key === "Escape") {
-        e.preventDefault();
-        if (isZoomed) {
-          setIsZoomed(false);
-        } else {
-          handleClose();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isZoomed, handleClose]);
-
-  // Handle body scroll lock
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      timer = setTimeout(() => {
-        setMounted(true);
-        setSelectedImageIdx(0);
-        setIsZoomed(false);
-        setIsClosing(false);
-      }, 0);
-    } else {
-      document.body.style.overflow = "";
-      timer = setTimeout(() => setMounted(false), 0);
-    }
-    return () => {
-      clearTimeout(timer);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
-
-  if (!isOpen || !project) return null;
-
-  // Retrieve rich detail data from registry if available
-  const detailData = projectsRegistry[project.slug];
-
-  // Aggregate project images for gallery
-  const galleryImages: { src: string; caption: string }[] = [
-    { src: project.image, caption: "Overview & Hero System" },
-  ];
-
-  if (detailData?.showcase?.features) {
-    detailData.showcase.features.forEach((feature) => {
-      if (feature.image && !galleryImages.some((img) => img.src === feature.image)) {
-        galleryImages.push({
-          src: feature.image,
-          caption: feature.title,
-        });
-      }
-    });
+  root.style.setProperty("overflow", "hidden");
+  body.style.setProperty("overflow", "hidden");
+  if (scrollbarWidth > 0) {
+    body.style.setProperty("padding-right", `${bodyPadding + scrollbarWidth}px`);
   }
 
-  // Key capabilities
-  const capabilities =
-    detailData?.capabilities?.map((c) => ({
-      title: c.title,
-      description: c.description,
-    })) ||
-    project.tags.map((tag) => ({
-      title: tag,
-      description: "Integrated core dependency and architecture component.",
-    }));
-
-  // Core features from showcase
-  const coreFeatures = detailData?.showcase?.features ?? [];
-
-  const activeImage = galleryImages[selectedImageIdx] || galleryImages[0];
-  const totalImages = galleryImages.length;
-
-  const handlePrevImage = () => {
-    setSelectedImageIdx((prev) => (prev - 1 + totalImages) % totalImages);
+  return () => {
+    original.forEach(({ element, property, value, priority }) => {
+      if (value) element.style.setProperty(property, value, priority);
+      else element.style.removeProperty(property);
+    });
   };
+}
 
-  const handleNextImage = () => {
-    setSelectedImageIdx((prev) => (prev + 1) % totalImages);
+function useNativeDialog(lockScroll = false) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const unlockScroll = lockScroll ? lockPageScroll() : undefined;
+
+    // The native top layer escapes the carousel's transformed ancestors.
+    dialog.showModal();
+    closeButtonRef.current?.focus({ preventScroll: true });
+
+    return () => {
+      dialog.close();
+      unlockScroll?.();
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [lockScroll]);
+
+  return { dialogRef, closeButtonRef };
+}
+
+function useViewerControls(onMove: (direction: Direction) => void) {
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      (event.target instanceof HTMLElement &&
+        event.target.closest(
+          'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]',
+        ))
+    ) return;
+
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      event.stopPropagation();
+      onMove(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  }
+
+  function onTouchStart(event: TouchEvent<HTMLElement>) {
+    touchStart.current = event.touches.length === 1
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+      : null;
+  }
+
+  function onTouchMove(event: TouchEvent<HTMLElement>) {
+    const start = touchStart.current;
+    if (!start) return;
+    if (event.touches.length !== 1) {
+      touchStart.current = null;
+      return;
+    }
+    const x = Math.abs(event.touches[0].clientX - start.x);
+    const y = Math.abs(event.touches[0].clientY - start.y);
+    if (y > 10 && y > x) touchStart.current = null;
+  }
+
+  function onTouchEnd(event: TouchEvent<HTMLElement>) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.touches.length || event.changedTouches.length !== 1) return;
+    const x = event.changedTouches[0].clientX - start.x;
+    const y = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.4) {
+      onMove(x < 0 ? 1 : -1);
+    }
+  }
+
+  return {
+    onKeyDown,
+    onTouchStart,
+    onTouchMove,
+    onTouchEnd,
+    onTouchCancel: () => { touchStart.current = null; },
   };
+}
+
+function PreviewImage({
+  image,
+  projectTitle,
+  compact = false,
+  enlarged = false,
+}: {
+  image: GalleryImage;
+  projectTitle: string;
+  compact?: boolean;
+  enlarged?: boolean;
+}) {
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-project-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 lg:p-6"
-    >
-      {/* Backdrop */}
-      <div
-        onClick={handleClose}
-        className={`fixed inset-0 bg-obsidian-surface/88 backdrop-blur-md transition-opacity duration-300 ${
-          isClosing ? "opacity-0" : "opacity-100"
-        }`}
-      />
-
-      {/* Modal Window */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className={`relative z-10 w-full max-w-[96vw] border border-beige/35 bg-surface-container-lowest shadow-2xl transition-all duration-300 overflow-hidden flex flex-col ${
-          isClosing
-            ? "scale-95 opacity-0 translate-y-2"
-            : mounted
-            ? "scale-100 opacity-100 translate-y-0"
-            : "scale-95 opacity-0 translate-y-2"
-        }`}
-        style={{ maxHeight: "92vh" }}
-      >
-        {/* Corner marks */}
-        <div className="absolute top-2 left-2 z-30 h-3 w-3 border-t-2 border-l-2 border-maroon pointer-events-none" />
-        <div className="absolute top-2 right-2 z-30 h-3 w-3 border-t-2 border-r-2 border-maroon pointer-events-none" />
-        <div className="absolute bottom-2 left-2 z-30 h-3 w-3 border-b-2 border-l-2 border-maroon pointer-events-none" />
-        <div className="absolute bottom-2 right-2 z-30 h-3 w-3 border-b-2 border-r-2 border-maroon pointer-events-none" />
-
-        {/* Header Bar */}
-        <div className="flex shrink-0 items-center justify-between border-b border-beige/35 bg-surface-container-low px-4 py-3 sm:px-6 font-mono text-[10px] tracking-[0.18em] uppercase text-ink-secondary">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <span className="bg-maroon px-2 py-0.5 text-milky-white font-semibold">
-              PROJECT DOSSIER
-            </span>
-            <span className="h-[1px] w-4 bg-maroon/40 hidden sm:inline-block" />
-            <span className="text-obsidian font-medium truncate max-w-[180px] sm:max-w-none">
-              {project.title} · {project.type}
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-ink-muted text-[9px]">[ESC TO CLOSE]</span>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="inline-flex h-8 w-8 items-center justify-center border border-beige/40 bg-surface-container text-ink transition-colors hover:border-maroon hover:bg-maroon hover:text-milky-white"
-              aria-label="Close Project Detail Modal"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Body: 40/60 Split */}
-        <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-
-          {/* ── LEFT PANEL (40%) — Image Gallery ── */}
-          <div className="lg:w-2/5 shrink-0 flex flex-col bg-obsidian-surface border-b lg:border-b-0 lg:border-r border-beige/20">
-
-            {/* Main Image Viewer */}
-            <div className="relative flex-1 min-h-0 group">
-              <div className="relative w-full h-full min-h-[200px] lg:min-h-0">
-                <Image
-                  src={activeImage.src}
-                  alt={`${project.title} — ${activeImage.caption}`}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  priority
-                  className="object-contain transition-opacity duration-300"
-                />
-                {/* Dark vignette bottom */}
-                <div className="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none" />
-
-                {/* Zoom toggle button */}
-                <button
-                  type="button"
-                  onClick={() => setIsZoomed(true)}
-                  className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-obsidian/60 text-beige/70 backdrop-blur-sm transition-all duration-200 hover:border-white/40 hover:text-milky-white hover:bg-obsidian/80 opacity-0 group-hover:opacity-100"
-                  aria-label="Zoom image"
-                >
-                  <ZoomIn className="h-3.5 w-3.5" />
-                </button>
-
-                {/* Caption plate overlay */}
-                <div className="absolute bottom-0 inset-x-0 flex items-center justify-between px-3.5 py-2.5 font-mono text-[9px] tracking-[0.14em] text-beige/80 uppercase">
-                  <span className="truncate max-w-[60%]">{activeImage.caption}</span>
-                  <span className="text-beige/50">
-                    PLATE {selectedImageIdx + 1} / {totalImages}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Navigation Controls + Dots */}
-            <div className="shrink-0 flex items-center justify-between border-t border-white/8 bg-obsidian/30 px-3 py-2.5 backdrop-blur-sm">
-              <button
-                type="button"
-                onClick={handlePrevImage}
-                disabled={totalImages <= 1}
-                aria-label="Previous image"
-                className="group flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/5 text-beige/60 transition-all duration-200 hover:border-maroon/50 hover:bg-maroon/20 hover:text-milky-white disabled:opacity-30 disabled:cursor-not-allowed"
-              >
-                <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-              </button>
-
-              {/* Dot indicators */}
-              <div className="flex items-center gap-1.5 px-2">
-                {galleryImages.map((_, idx) => {
-                  const isActive = idx === selectedImageIdx;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setSelectedImageIdx(idx)}
-                      aria-label={`View image ${idx + 1}`}
-                      className={`rounded-full transition-all duration-300 cursor-pointer ${
-                        isActive
-                          ? "h-1.5 w-5 bg-maroon shadow-[0_0_6px_1px_rgba(90,23,31,0.5)]"
-                          : "h-1.5 w-1.5 bg-white/25 hover:bg-white/50"
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNextImage}
-                disabled={totalImages <= 1}
-                aria-label="Next image"
-                className="group flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/5 text-beige/60 transition-all duration-200 hover:border-maroon/50 hover:bg-maroon/20 hover:text-milky-white disabled:opacity-30 disabled:cursor-not-allowed"
-              >
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </button>
-            </div>
-
-            {/* Thumbnail Strip */}
-            {totalImages > 1 && (
-              <div className="shrink-0 border-t border-white/8 bg-obsidian/50 p-2.5">
-                <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
-                  {galleryImages.map((img, idx) => {
-                    const isSelected = idx === selectedImageIdx;
-                    return (
-                      <button
-                        key={img.src}
-                        type="button"
-                        onClick={() => setSelectedImageIdx(idx)}
-                        aria-label={`View plate ${idx + 1}: ${img.caption}`}
-                        className={`group relative shrink-0 w-[72px] aspect-[16/10] overflow-hidden rounded-md border transition-all duration-200 ${
-                          isSelected
-                            ? "border-maroon ring-1 ring-maroon/30 opacity-100"
-                            : "border-white/15 opacity-50 hover:opacity-85 hover:border-white/30"
-                        }`}
-                      >
-                        <Image
-                          src={img.src}
-                          alt={img.caption}
-                          fill
-                          sizes="80px"
-                          className="object-cover"
-                        />
-                        {isSelected && (
-                          <div className="absolute inset-0 bg-maroon/10" />
-                        )}
-                        <span className="absolute bottom-0 inset-x-0 bg-obsidian/80 py-0.5 text-center font-mono text-[7px] text-milky-white/80">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* ── RIGHT PANEL (60%) — Project Info ── */}
-          <div className="lg:w-3/5 flex flex-col min-h-0">
-            {/* Scrollable info content */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-6 lg:p-7 space-y-0">
-
-              {/* Breadcrumb label */}
-              <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] uppercase text-maroon font-semibold">
-                <span>[ SPECIFICATION DOSSIER ]</span>
-                <span className="h-[1px] w-5 bg-maroon/40" />
-                <span className="text-ink-muted">{project.team} EXECUTION</span>
-              </div>
-
-              {/* Project title */}
-              <h2
-                id="modal-project-title"
-                className="mt-3 font-display text-[24px] sm:text-[30px] font-bold leading-[1.08] tracking-tight text-obsidian"
-              >
-                {project.title}
-              </h2>
-
-              {/* Description */}
-              <p className="mt-3 font-sans text-[13px] sm:text-[14px] leading-[1.7] text-ink-secondary">
-                {project.description}
-              </p>
-
-              {/* Technologies */}
-              <div className="mt-5 border-t border-beige/25 pt-4">
-                <h3 className="font-mono text-[9px] tracking-[0.22em] uppercase text-ink-muted font-semibold">
-                  Technologies Deployed
-                </h3>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={`modal-${tag}`}
-                      className="inline-flex items-center gap-1.5 border border-beige/50 bg-surface-container-low px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-ink"
-                    >
-                      <span className="h-1 w-1 rounded-full bg-maroon" />
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Core Features — from showcase.features */}
-              {coreFeatures.length > 0 && (
-                <div className="mt-5 border-t border-beige/25 pt-4">
-                  <h3 className="flex items-center gap-2 font-mono text-[9px] tracking-[0.22em] uppercase text-ink-muted font-semibold">
-                    <Sparkles className="h-3 w-3 text-maroon" />
-                    Core Features
-                  </h3>
-                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {coreFeatures.map((feature) => (
-                      <div
-                        key={feature.id}
-                        className="flex items-start gap-2.5 rounded-md border border-beige/30 bg-surface-container-low/60 p-3 transition-colors hover:border-maroon/30 hover:bg-surface-container/80"
-                      >
-                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-maroon/10">
-                          <span className="h-1.5 w-1.5 rounded-full bg-maroon" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-mono text-[10px] uppercase tracking-wider text-obsidian font-semibold leading-snug">
-                            {feature.title}
-                          </p>
-                          <p className="mt-0.5 font-sans text-[11px] leading-[1.55] text-ink-secondary">
-                            {feature.description}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Core Capabilities */}
-              {capabilities.length > 0 && (
-                <div className="mt-5 border-t border-beige/25 pt-4">
-                  <h3 className="font-mono text-[9px] tracking-[0.22em] uppercase text-ink-muted font-semibold">
-                    Core Capabilities &amp; Engineering
-                  </h3>
-                  <ul className="mt-3 space-y-2.5">
-                    {capabilities.slice(0, 4).map((cap) => (
-                      <li
-                        key={cap.title}
-                        className="flex items-start gap-2.5 text-[13px] leading-snug"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5 text-maroon shrink-0 mt-0.5" />
-                        <div>
-                          <strong className="font-mono text-[10px] uppercase tracking-wider text-obsidian font-semibold">
-                            {cap.title}:
-                          </strong>{" "}
-                          <span className="font-sans text-ink-secondary text-[12px]">
-                            {cap.description}
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Role & Type Metadata Box */}
-              <div className="mt-5 border border-beige/35 bg-surface-container-low p-3.5 font-mono text-[10px] text-ink-secondary">
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <span className="text-ink-muted text-[9px] uppercase tracking-wider block">
-                      Discipline Role
-                    </span>
-                    <strong className="text-obsidian font-semibold">{project.role}</strong>
-                  </div>
-                  <div>
-                    <span className="text-ink-muted text-[9px] uppercase tracking-wider block">
-                      Architecture Type
-                    </span>
-                    <strong className="text-obsidian font-semibold truncate block">
-                      {project.type}
-                    </strong>
-                  </div>
-                </div>
-              </div>
-
-              {/* Spacer for action buttons */}
-              <div className="pb-2" />
-            </div>
-
-            {/* Action Buttons — sticky at bottom of right panel */}
-            <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-t border-beige/30 bg-surface-container-lowest px-4 sm:px-6 lg:px-7 py-3 sm:py-4">
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 border border-maroon bg-maroon px-4 py-2.5 font-mono text-[10px] tracking-[0.16em] uppercase text-milky-white transition-all duration-300 hover:bg-maroon-dark shadow-sm"
-                >
-                  <span>Launch Live System</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              )}
-
-              <Link
-                href={project.detailHref}
-                onClick={handleClose}
-                className={`inline-flex w-full sm:w-auto items-center justify-center gap-2 border border-beige/60 bg-surface-container-lowest px-4 py-2.5 font-mono text-[10px] tracking-[0.16em] uppercase text-ink transition-all duration-300 hover:border-maroon hover:text-maroon ${
-                  project.liveUrl ? "sm:ml-auto" : "w-full"
-                }`}
-              >
-                <span>Full Monograph</span>
-                <ArrowRight className="h-3.5 w-3.5 text-maroon" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── ZOOM OVERLAY ── */}
-      {isZoomed && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-obsidian/95 backdrop-blur-lg"
-          onClick={() => setIsZoomed(false)}
-        >
-          <div className="relative max-w-[90vw] max-h-[90vh] w-full h-full flex items-center justify-center">
-            <Image
-              src={activeImage.src}
-              alt={`${project.title} — ${activeImage.caption} (zoomed)`}
-              fill
-              sizes="90vw"
-              className="object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
-
-            {/* Zoom close button */}
-            <button
-              type="button"
-              onClick={() => setIsZoomed(false)}
-              className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-obsidian/80 text-beige backdrop-blur-sm transition-all duration-200 hover:border-white/40 hover:bg-obsidian"
-              aria-label="Close zoom"
-            >
-              <ZoomOut className="h-4 w-4" />
-            </button>
-
-            {/* Zoom caption */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.16em] uppercase text-beige/60 bg-obsidian/60 backdrop-blur-sm px-4 py-1.5 rounded-full border border-white/10">
-              {activeImage.caption} · PLATE {selectedImageIdx + 1}/{totalImages} · ESC TO CLOSE
-            </div>
-
-            {/* Zoom nav arrows */}
-            {totalImages > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); handlePrevImage(); }}
-                  className="absolute left-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-obsidian/70 text-beige/70 backdrop-blur-sm transition-all hover:border-white/30 hover:text-milky-white"
-                  aria-label="Previous image"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); handleNextImage(); }}
-                  className="absolute right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-obsidian/70 text-beige/70 backdrop-blur-sm transition-all hover:border-white/30 hover:text-milky-white"
-                  aria-label="Next image"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </>
-            )}
-          </div>
-        </div>
+    <span className={styles.imageFrame} data-status={status} aria-busy={status === "loading"}>
+      {status !== "error" && (
+        <Image
+          key={attempt}
+          src={image.src}
+          alt={compact ? "" : `${projectTitle} — ${image.caption}`}
+          fill
+          sizes={compact ? "88px" : enlarged ? "100vw" : "(max-width: 900px) 100vw, (max-width: 1504px) 58vw, 864px"}
+          loading={compact ? "lazy" : "eager"}
+          className={styles.image}
+          onLoad={() => setStatus("ready")}
+          onError={() => setStatus("error")}
+          draggable={false}
+        />
       )}
-    </div>
+      {status === "loading" && (
+        <span className={styles.imageMessage} role={compact ? undefined : "status"}>
+          {compact ? null : "Loading image…"}
+        </span>
+      )}
+      {status === "error" && (
+        <span className={styles.imageMessage} role={compact ? undefined : "status"}>
+          <ImageOff size={compact ? 18 : 28} aria-hidden="true" />
+          {!compact && (
+            <>
+              <span>This image couldn’t be loaded.</span>
+              <button
+                type="button"
+                className={styles.retryButton}
+                onClick={() => {
+                  setAttempt((value) => value + 1);
+                  setStatus("loading");
+                }}
+              >
+                Try again
+              </button>
+            </>
+          )}
+        </span>
+      )}
+    </span>
   );
+}
+
+function ImageNavigation({ total, onMove }: {
+  total: number;
+  onMove: (direction: Direction) => void;
+}) {
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.iconButton}
+        onClick={() => onMove(-1)}
+        disabled={total < 2}
+        aria-label="Previous image"
+      >
+        <ChevronLeft size={20} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className={styles.iconButton}
+        onClick={() => onMove(1)}
+        disabled={total < 2}
+        aria-label="Next image"
+      >
+        <ChevronRight size={20} aria-hidden="true" />
+      </button>
+    </>
+  );
+}
+
+function ZoomViewer({
+  image,
+  projectTitle,
+  index,
+  total,
+  direction,
+  onMove,
+  onClose,
+}: {
+  image: GalleryImage;
+  projectTitle: string;
+  index: number;
+  total: number;
+  direction: Direction;
+  onMove: (direction: Direction) => void;
+  onClose: () => void;
+}) {
+  const { dialogRef, closeButtonRef } = useNativeDialog();
+  const controls = useViewerControls(onMove);
+  const titleId = useId();
+  const captionId = useId();
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={`${styles.dialog} ${styles.zoomDialog}`}
+      aria-labelledby={titleId}
+      aria-describedby={captionId}
+      onCancel={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }}
+      onKeyDown={controls.onKeyDown}
+    >
+      <header className={styles.topbar}>
+        <h3 id={titleId} className={styles.zoomTitle}>{projectTitle} — enlarged preview</h3>
+        <button ref={closeButtonRef} type="button" className={styles.closeButton} onClick={onClose}>
+          <span>Close zoom</span>
+          <ZoomOut size={20} aria-hidden="true" />
+        </button>
+      </header>
+      <figure className={styles.zoomFigure}>
+        <div
+          className={styles.zoomViewport}
+          tabIndex={0}
+          role="group"
+          aria-label="Enlarged image viewer. Use left and right arrow keys to change images."
+          onTouchStart={controls.onTouchStart}
+          onTouchMove={controls.onTouchMove}
+          onTouchEnd={controls.onTouchEnd}
+          onTouchCancel={controls.onTouchCancel}
+        >
+          <div key={image.src} className={styles.slide} data-direction={direction}>
+            <PreviewImage image={image} projectTitle={projectTitle} enlarged />
+          </div>
+        </div>
+        <figcaption className={styles.galleryFooter}>
+          <span id={captionId} className={styles.caption} aria-live="polite" aria-atomic="true">
+            <span>{image.caption}</span>
+            <span className={styles.count}>{index + 1} / {total}</span>
+          </span>
+          <span className={styles.viewerActions}>
+            <ImageNavigation total={total} onMove={onMove} />
+          </span>
+        </figcaption>
+      </figure>
+    </dialog>
+  );
+}
+
+function ProjectDialog({ project, onClose }: { project: Project; onClose: () => void }) {
+  const { dialogRef, closeButtonRef } = useNativeDialog(true);
+  const [slide, setSlide] = useState<{ index: number; direction: Direction }>({ index: 0, direction: 1 });
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const backdropPressed = useRef(false);
+  const thumbnailsRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const overviewId = useId();
+  const viewerHintId = useId();
+  const detail = projectsRegistry[project.slug];
+  const features = detail?.showcase?.features ?? [];
+  const highlights = (features.length ? features : detail?.capabilities ?? [])
+    .filter((feature, index, items) => items.findIndex((item) => item.title === feature.title) === index)
+    .slice(0, 3);
+  const fallbackHighlights = highlights.length ? [] : (project.coreCapabilities ?? []).slice(0, 3);
+  const images: GalleryImage[] = [];
+
+  function addImage(src: string, caption: string) {
+    if (src?.trim() && !images.some((image) => image.src === src)) images.push({ src, caption });
+  }
+  addImage(project.image, "Project preview");
+  features.forEach((feature) => addImage(feature.image, feature.title));
+  project.appPreviewImages?.forEach((src, index) => addImage(src, `App preview ${index + 1}`));
+
+  const activeImage = images[slide.index];
+  const total = images.length;
+
+  useEffect(() => () => {
+    if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+  }, []);
+
+  useEffect(() => {
+    const strip = thumbnailsRef.current;
+    const selected = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!strip || !selected) return;
+    if (selected.offsetLeft < strip.scrollLeft) strip.scrollLeft = selected.offsetLeft;
+    else if (selected.offsetLeft + selected.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollLeft = selected.offsetLeft + selected.offsetWidth - strip.clientWidth;
+    }
+  }, [slide.index]);
+
+  function moveImage(direction: Direction) {
+    if (total < 2 || isClosing) return;
+    setSlide((current) => ({ index: (current.index + direction + total) % total, direction }));
+  }
+  const controls = useViewerControls(moveImage);
+
+  function requestClose() {
+    if (closeTimer.current !== null) return;
+    const finish = () => {
+      dialogRef.current?.close();
+      onClose();
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    setIsClosing(true);
+    closeTimer.current = setTimeout(finish, 200);
+  }
+
+  function isBackdrop(event: PointerEvent<HTMLDialogElement>) {
+    if (event.target !== event.currentTarget) return false;
+    const rect = event.currentTarget.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom;
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
+      data-closing={isClosing}
+      aria-labelledby={titleId}
+      aria-describedby={overviewId}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (isZoomed) setIsZoomed(false);
+        else requestClose();
+      }}
+      onPointerDown={(event) => { backdropPressed.current = isBackdrop(event); }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && backdropPressed.current) requestClose();
+        backdropPressed.current = false;
+      }}
+    >
+      <header className={styles.topbar}>
+        <span className={styles.projectType}>{project.type}</span>
+        <button ref={closeButtonRef} type="button" className={styles.closeButton} onClick={requestClose}>
+          <span>Close</span>
+          <X size={20} aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className={styles.body}>
+        <section
+          className={styles.gallery}
+          aria-label={`${project.title} image gallery`}
+          aria-roledescription="carousel"
+          onKeyDown={controls.onKeyDown}
+        >
+          <figure className={styles.figure}>
+            <div
+              className={styles.viewport}
+              tabIndex={0}
+              role="group"
+              aria-label="Project image viewer"
+              aria-describedby={viewerHintId}
+              onTouchStart={controls.onTouchStart}
+              onTouchMove={controls.onTouchMove}
+              onTouchEnd={controls.onTouchEnd}
+              onTouchCancel={controls.onTouchCancel}
+            >
+              {activeImage ? (
+                <div key={activeImage.src} className={styles.slide} data-direction={slide.direction}>
+                  <PreviewImage image={activeImage} projectTitle={project.title} />
+                </div>
+              ) : project.visualMode === "nda-schematic" && project.ndaSpec ? (
+                <NdaArchitecturePlate
+                  projectName={project.title}
+                  spec={project.ndaSpec}
+                  variant="modal"
+                />
+              ) : (
+                <p className={styles.emptyGallery}>No preview images are available for this project.</p>
+              )}
+            </div>
+            <figcaption className={styles.galleryFooter}>
+              <span className={styles.caption} aria-live="polite" aria-atomic="true">
+                <span>
+                  {activeImage?.caption ??
+                    (project.visualMode === "nda-schematic"
+                      ? "System topology (UI withheld under NDA)"
+                      : "Project preview")}
+                </span>
+                <span className={styles.count}>
+                  {total ? `${slide.index + 1} / ${total}` : project.visualMode === "nda-schematic" ? "NDA" : "0 / 0"}
+                </span>
+              </span>
+              <span className={styles.viewerActions}>
+                <ImageNavigation total={total} onMove={moveImage} />
+                <button
+                  type="button"
+                  className={styles.iconButton}
+                  onClick={() => setIsZoomed(true)}
+                  disabled={!activeImage || isClosing}
+                  aria-label="Enlarge current image"
+                >
+                  <ZoomIn size={20} aria-hidden="true" />
+                </button>
+              </span>
+            </figcaption>
+          </figure>
+          <p id={viewerHintId} className={styles.srOnly}>
+            Use left and right arrow keys or swipe horizontally to change images.
+          </p>
+          {total > 1 && (
+            <div ref={thumbnailsRef} className={styles.thumbnails} role="group" aria-label="Choose an image">
+              {images.map((image, index) => (
+                <button
+                  key={image.src}
+                  type="button"
+                  className={styles.thumbnail}
+                  aria-label={`View image ${index + 1}: ${image.caption}`}
+                  aria-current={index === slide.index ? "true" : undefined}
+                  onClick={() => {
+                    if (!isClosing && index !== slide.index) {
+                      setSlide({ index, direction: index > slide.index ? 1 : -1 });
+                    }
+                  }}
+                >
+                  <PreviewImage image={image} projectTitle={project.title} compact />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className={styles.info} aria-labelledby={titleId}>
+          <div className={styles.infoScroll}>
+            <h2 id={titleId} className={styles.projectTitle}>{project.title}</h2>
+            <section className={styles.overview} aria-labelledby={`${titleId}-overview`}>
+              <h3 id={`${titleId}-overview`}>Overview</h3>
+              <p id={overviewId}>{project.description}</p>
+            </section>
+            <dl className={styles.metadata}>
+              <div><dt>Role</dt><dd>{project.role}</dd></div>
+              <div><dt>Team</dt><dd>{project.team}</dd></div>
+            </dl>
+            {(highlights.length > 0 || fallbackHighlights.length > 0) && (
+              <section className={styles.infoSection} aria-labelledby={`${titleId}-highlights`}>
+                <h3 id={`${titleId}-highlights`}>Feature highlights</h3>
+                <ul className={styles.highlights}>
+                  {highlights.map((feature) => (
+                    <li key={feature.title}>
+                      <h4>{feature.title}</h4>
+                      <p>{feature.description}</p>
+                    </li>
+                  ))}
+                  {fallbackHighlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                </ul>
+              </section>
+            )}
+            {project.tags.length > 0 && (
+              <section className={styles.infoSection} aria-labelledby={`${titleId}-stack`}>
+                <h3 id={`${titleId}-stack`}>Stack</h3>
+                <ul className={styles.stack}>
+                  {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                </ul>
+              </section>
+            )}
+          </div>
+          <footer className={styles.actions}>
+            <Link href={project.detailHref} onClick={requestClose} className={styles.primaryAction}>
+              <span>View case study</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            {project.liveUrl && (
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={styles.secondaryAction}>
+                <span>Live demo<span className={styles.srOnly}> (opens in a new tab)</span></span>
+                <ExternalLink size={16} aria-hidden="true" />
+              </a>
+            )}
+          </footer>
+        </section>
+      </div>
+      {isZoomed && activeImage && (
+        <ZoomViewer
+          image={activeImage}
+          projectTitle={project.title}
+          index={slide.index}
+          total={total}
+          direction={slide.direction}
+          onMove={moveImage}
+          onClose={() => setIsZoomed(false)}
+        />
+      )}
+    </dialog>
+  );
+}
+
+export function ProjectDetailModal({ project, isOpen, onClose }: ProjectDetailModalProps) {
+  if (!isOpen || !project) return null;
+  return <ProjectDialog key={project.slug} project={project} onClose={onClose} />;
 }

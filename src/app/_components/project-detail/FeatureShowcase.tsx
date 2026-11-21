@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Layers, Eye } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import type { ProjectDetailFeature } from "@/app/_types/project-detail";
 
 interface FeatureShowcaseProps {
@@ -10,6 +10,56 @@ interface FeatureShowcaseProps {
   fallbackImage: string;
   projectName: string;
   visualTitle: string;
+}
+
+function ShowcaseImage({
+  src,
+  alt,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  priority?: boolean;
+}) {
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
+
+  return (
+    <div className="relative aspect-video w-full overflow-hidden bg-obsidian-card">
+      {status !== "error" && (
+        <Image
+          key={`${src}-${attempt}`}
+          alt={alt}
+          src={src}
+          fill
+          priority={priority}
+          sizes="(max-width: 1024px) 100vw, 760px"
+          className="object-contain p-2 transition-opacity duration-200 motion-reduce:transition-none"
+          onLoad={() => setStatus("ready")}
+          onError={() => setStatus("error")}
+        />
+      )}
+      {status === "error" && (
+        <div
+          role="status"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-cream-dark/80"
+        >
+          <ImageOff className="h-6 w-6 text-beige" aria-hidden="true" />
+          <p className="font-sans text-[13px]">Preview image could not be loaded.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setAttempt((prev) => prev + 1);
+              setStatus("loading");
+            }}
+            className="inline-flex min-h-11 cursor-pointer items-center border border-beige/40 px-4 py-2 font-sans text-[13px] font-medium text-milky-white transition-colors hover:border-maroon hover:bg-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beige"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function FeatureShowcase({
@@ -22,21 +72,16 @@ export function FeatureShowcase({
 
   if (!features || features.length === 0) {
     return (
-      <div className="relative aspect-video w-full overflow-hidden border border-beige/40 bg-obsidian p-3 shadow-lg">
-        <div className="flex items-center justify-between border-b border-milky-white/10 pb-2.5 mb-2.5 font-mono text-[9px] tracking-[0.16em] uppercase text-cream-dark/60">
-          <span>[ FIG. 01 — ARCHITECTURAL INTERFACE PLATE ]</span>
-          <span>{visualTitle || "SYSTEM PREVIEW"}</span>
-        </div>
-        <div className="relative h-[calc(100%-32px)] w-full overflow-hidden">
-          <Image
-            alt={`${projectName} showcase preview`}
-            src={fallbackImage}
-            fill
-            sizes="100vw"
-            className="object-contain"
-          />
-        </div>
-      </div>
+      <figure className="border border-beige/40 bg-obsidian p-3 sm:p-4">
+        <ShowcaseImage
+          src={fallbackImage}
+          alt={`${projectName} showcase preview`}
+          priority
+        />
+        <figcaption className="mt-3 font-sans text-[13px] text-cream-dark/80">
+          {visualTitle || `${projectName} production interface`}
+        </figcaption>
+      </figure>
     );
   }
 
@@ -44,212 +89,158 @@ export function FeatureShowcase({
   const activeNumber = String(activeIdx + 1).padStart(2, "0");
   const totalCount = String(features.length).padStart(2, "0");
 
+  const goPrev = () =>
+    setActiveIdx((prev) => (prev > 0 ? prev - 1 : features.length - 1));
+  const goNext = () =>
+    setActiveIdx((prev) => (prev < features.length - 1 ? prev + 1 : 0));
+
   return (
-    <div className="w-full flex flex-col gap-6">
-      {/* Mobile Carousel View (< lg) */}
-      <div className="flex flex-col lg:hidden gap-5">
-        <div className="border border-beige/40 bg-obsidian text-cream-dark p-3 shadow-md">
-          {/* Viewport Top Telemetry Header */}
-          <div className="flex items-center justify-between border-b border-milky-white/10 pb-2.5 mb-3 font-mono text-[9px] tracking-[0.16em] uppercase text-cream-dark/60">
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-maroon-glow" />
-              <span>ARTIFACT {activeNumber} / {totalCount}</span>
-            </div>
-            <span className="truncate max-w-[50%]">{activeFeature.title}</span>
+    <div className="w-full">
+      {/* Mobile & Tablet (< lg): focused single-column viewer with >=44px controls */}
+      <div className="flex flex-col gap-5 lg:hidden">
+        <figure className="border border-beige/40 bg-obsidian p-3 text-cream-dark sm:p-4">
+          <div className="mb-3 flex items-center justify-between gap-3 border-b border-milky-white/15 pb-2.5">
+            <span className="font-mono text-[11px] tabular-nums text-beige">
+              {activeNumber} / {totalCount}
+            </span>
+            <span className="truncate font-sans text-[13px] font-medium text-milky-white">
+              {activeFeature.title}
+            </span>
           </div>
 
-          {/* Screenshot Surface */}
-          <div className="relative aspect-video w-full overflow-hidden bg-obsidian-card">
-            <Image
-              key={activeFeature.id}
-              alt={activeFeature.title}
-              src={activeFeature.image}
-              fill
-              className="object-contain transition-opacity duration-300"
-              sizes="100vw"
-            />
-          </div>
+          <ShowcaseImage
+            key={activeFeature.id}
+            src={activeFeature.image}
+            alt={activeFeature.title}
+            priority={activeIdx === 0}
+          />
 
-          {/* Controller Bar */}
-          <div className="mt-3 flex items-center justify-between border-t border-milky-white/10 pt-3">
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-milky-white/15 pt-3">
             <button
               type="button"
-              onClick={() => setActiveIdx((prev) => (prev > 0 ? prev - 1 : features.length - 1))}
-              className="flex h-8 w-8 items-center justify-center border border-milky-white/15 bg-obsidian-surface text-cream-dark hover:border-maroon hover:text-milky-white transition-colors"
-              aria-label="Previous artifact"
+              onClick={goPrev}
+              aria-label="Previous screen"
+              className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 border border-milky-white/25 px-3 font-sans text-[13px] text-cream-dark transition-colors hover:border-maroon hover:bg-maroon hover:text-milky-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beige"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Prev</span>
             </button>
 
-            <div className="flex items-center gap-1.5">
-              {features.map((_, idx) => (
-                <button
-                  type="button"
-                  key={idx}
-                  onClick={() => setActiveIdx(idx)}
-                  className={`h-1.5 transition-all duration-300 ${
-                    idx === activeIdx ? "w-6 bg-maroon" : "w-1.5 bg-milky-white/20"
-                  }`}
-                  aria-label={`Go to feature ${idx + 1}`}
-                />
-              ))}
-            </div>
+            <span className="font-mono text-[12px] tabular-nums text-cream-dark/80">
+              {activeNumber} / {totalCount}
+            </span>
 
             <button
               type="button"
-              onClick={() => setActiveIdx((prev) => (prev < features.length - 1 ? prev + 1 : 0))}
-              className="flex h-8 w-8 items-center justify-center border border-milky-white/15 bg-obsidian-surface text-cream-dark hover:border-maroon hover:text-milky-white transition-colors"
-              aria-label="Next artifact"
+              onClick={goNext}
+              aria-label="Next screen"
+              className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 border border-milky-white/25 px-3 font-sans text-[13px] text-cream-dark transition-colors hover:border-maroon hover:bg-maroon hover:text-milky-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beige"
             >
-              <ChevronRight className="h-4 w-4" />
+              <span>Next</span>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </figure>
 
-        {/* Feature Narrative Box */}
-        <div className="border border-beige/35 bg-surface-container-low p-5">
-          <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-maroon font-semibold">
-            ARTIFACT {activeNumber} ANALYSIS
-          </span>
-          <h4 className="mt-1 font-display text-xl font-normal text-ink tracking-tight">
+        <div className="border-t border-beige/60 pt-4">
+          <h3 className="font-display text-xl font-semibold text-obsidian">
             {activeFeature.title}
-          </h4>
-          <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
+          </h3>
+          <p className="mt-2 font-sans text-[14px] leading-relaxed text-ink-secondary">
             {activeFeature.description}
           </p>
         </div>
       </div>
 
-      {/* Desktop Editorial Layout (>= lg) */}
-      <div className="hidden lg:grid lg:grid-cols-12 lg:gap-8 items-start">
-        {/* Left: Interactive Monograph Feature Index (5 cols) */}
-        <div className="lg:col-span-5 flex flex-col gap-3">
-          <div className="flex items-center justify-between border-b border-beige/35 pb-3">
-            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-maroon font-semibold">
-              [ PRODUCTION ARTIFACT DOSSIER ]
-            </span>
-            <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-ink-muted">
-              {totalCount} INTERFACE PLATES
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2.5 mt-2">
+      {/* Desktop (>= lg): quiet hairline selector + clean figure viewport */}
+      <div className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-10">
+        <div className="lg:col-span-5">
+          <ol className="divide-y divide-beige/60 border-y border-beige/60">
             {features.map((feature, idx) => {
               const isActive = idx === activeIdx;
               const featNum = String(idx + 1).padStart(2, "0");
 
               return (
-                <button
-                  type="button"
-                  key={feature.id}
-                  onClick={() => setActiveIdx(idx)}
-                  className={`flex flex-col text-left p-4.5 border transition-all duration-300 cursor-pointer ${
-                    isActive
-                      ? "border-maroon bg-surface-container-lowest shadow-sm translate-x-1"
-                      : "border-beige/35 bg-surface-container-low/60 text-ink hover:border-beige-dark hover:bg-surface-container-low"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`font-mono text-[10px] tracking-[0.16em] font-semibold uppercase ${
-                        isActive ? "text-maroon" : "text-ink-muted"
-                      }`}
-                    >
-                      ARTIFACT {featNum}
-                    </span>
-                    {isActive && (
-                      <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.14em] uppercase text-maroon">
-                        <Eye className="h-3 w-3" />
-                        <span>ACTIVE</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <h4
-                    className={`mt-1 font-display text-[16px] tracking-tight transition-colors ${
-                      isActive ? "text-maroon font-semibold" : "text-ink font-normal"
+                <li key={feature.id}>
+                  <button
+                    type="button"
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => setActiveIdx(idx)}
+                    className={`flex w-full min-h-12 cursor-pointer items-start gap-4 px-3 py-4 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon motion-reduce:transition-none ${
+                      isActive
+                        ? "bg-surface-container-low/80"
+                        : "bg-transparent hover:bg-surface-container-low/40"
                     }`}
                   >
-                    {feature.title}
-                  </h4>
-
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-ink-secondary line-clamp-2">
-                    {feature.description}
-                  </p>
-                </button>
+                    <span
+                      className={`mt-0.5 font-mono text-[12px] tabular-nums ${
+                        isActive ? "font-semibold text-maroon" : "text-ink-muted"
+                      }`}
+                    >
+                      {featNum}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`block font-display text-[17px] leading-snug ${
+                          isActive
+                            ? "font-semibold text-maroon"
+                            : "font-medium text-obsidian"
+                        }`}
+                      >
+                        {feature.title}
+                      </span>
+                      <span className="mt-1.5 block font-sans text-[13px] leading-relaxed text-ink-secondary">
+                        {feature.description}
+                      </span>
+                    </div>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
 
-        {/* Right: Master Gallery Viewport (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col">
-          <div className="border border-beige/40 bg-obsidian text-cream-dark p-4 shadow-xl">
-            {/* Viewport Telemetry Header */}
-            <div className="flex items-center justify-between border-b border-milky-white/10 pb-3 mb-3">
-              <div className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-maroon-glow animate-pulse" />
-                <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-milky-white">
-                  PLATE 0{activeIdx + 1} — {activeFeature.title}
+        <div className="lg:col-span-7">
+          <figure className="border border-beige/40 bg-obsidian p-4 text-cream-dark">
+            <ShowcaseImage
+              key={activeFeature.id}
+              src={activeFeature.image}
+              alt={`${projectName}: ${activeFeature.title}`}
+              priority={activeIdx === 0}
+            />
+
+            <figcaption className="mt-3 flex items-center justify-between gap-4 border-t border-milky-white/15 pt-3">
+              <div className="min-w-0">
+                <span className="font-mono text-[11px] tabular-nums text-beige">
+                  {activeNumber} / {totalCount}
+                </span>
+                <span className="ml-3 font-sans text-[13px] text-milky-white">
+                  {activeFeature.title}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 font-mono text-[9px] tracking-[0.14em] uppercase text-cream-dark/50">
-                <Layers className="h-3 w-3" />
-                <span>RETINA RESOLUTION</span>
-              </div>
-            </div>
-
-            {/* High-Fidelity Image Plate Container */}
-            <div className="relative aspect-video w-full overflow-hidden bg-obsidian-card">
-              <Image
-                key={activeFeature.id}
-                alt={`${projectName} - ${activeFeature.title}`}
-                src={activeFeature.image}
-                fill
-                className="object-contain transition-all duration-500 ease-out"
-                sizes="(max-width: 1280px) 60vw, 800px"
-                priority={activeIdx === 0}
-              />
-            </div>
-
-            {/* Footer Telemetry & Navigation Row */}
-            <div className="mt-3 flex items-center justify-between border-t border-milky-white/10 pt-3">
-              <div className="font-mono text-[9px] tracking-[0.16em] uppercase text-cream-dark/45">
-                INDEX: {activeNumber} / {totalCount} · HIGH-FIDELITY INTERFACE AUDIT
-              </div>
-
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveIdx((prev) => (prev > 0 ? prev - 1 : features.length - 1))}
-                  className="inline-flex items-center gap-1.5 border border-milky-white/15 bg-obsidian-surface px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase text-cream-dark hover:border-maroon hover:text-milky-white transition-colors"
+                  onClick={goPrev}
+                  aria-label="Previous screen"
+                  className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 border border-milky-white/25 px-3 font-sans text-[12px] text-cream-dark transition-colors hover:border-maroon hover:bg-maroon hover:text-milky-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beige"
                 >
-                  <ChevronLeft className="h-3 w-3" />
-                  <span>PREV</span>
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Prev</span>
                 </button>
-
                 <button
                   type="button"
-                  onClick={() => setActiveIdx((prev) => (prev < features.length - 1 ? prev + 1 : 0))}
-                  className="inline-flex items-center gap-1.5 border border-milky-white/15 bg-obsidian-surface px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase text-cream-dark hover:border-maroon hover:text-milky-white transition-colors"
+                  onClick={goNext}
+                  aria-label="Next screen"
+                  className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 border border-milky-white/25 px-3 font-sans text-[12px] text-cream-dark transition-colors hover:border-maroon hover:bg-maroon hover:text-milky-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beige"
                 >
-                  <span>NEXT</span>
-                  <ChevronRight className="h-3 w-3" />
+                  <span>Next</span>
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
-            </div>
-          </div>
-
-          {/* In-depth Narrative Display below Viewport */}
-          <div className="mt-4 border border-beige/35 bg-surface-container-low/70 p-5">
-            <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-maroon font-semibold">
-              SPECIFICATION & FUNCTIONAL BEHAVIOR
-            </span>
-            <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
-              {activeFeature.description}
-            </p>
-          </div>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </div>

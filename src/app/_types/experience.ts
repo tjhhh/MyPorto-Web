@@ -1,8 +1,17 @@
-export interface ExperienceSubsystem {
-  title: string;
-  desc: string;
-  badge?: string;
+export interface ExperienceHighlightContribution {
+  before: string;
+  highlight: string;
+  after: string;
 }
+
+export interface ExperienceTitledContribution {
+  title: string;
+  description: string;
+}
+
+export type ExperienceContribution =
+  | ExperienceHighlightContribution
+  | ExperienceTitledContribution;
 
 export interface ExperienceMetric {
   value: string;
@@ -15,21 +24,25 @@ export interface ExperienceTechStack {
   items: string[];
 }
 
+export interface ExperienceCaseStudyLink {
+  label: string;
+  href: string;
+}
+
 export interface ExperienceItem {
   id: string;
   company: string;
-  companyShort: string;
+  institution?: string;
   role: string;
   type: string;
   period: string;
-  duration?: string;
   location: string;
-  status: "active" | "completed";
-  statusLabel: string;
+  status: string;
   headline: string;
   summary: string;
-  subsystems: ExperienceSubsystem[];
+  contributions: ExperienceContribution[];
   metrics: ExperienceMetric[];
-  workflows?: string[];
+  workflows: string[];
   techStack: ExperienceTechStack[];
+  caseStudy?: ExperienceCaseStudyLink;
 }

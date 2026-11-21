@@ -5,8 +5,30 @@ import type {
   SocialLink,
   TechStackCategory,
 } from "@/app/_types/home";
+import { smartKandangNdaSpec } from "./experience-data";
 
 export const allProjects: Project[] = [
+  {
+    title: "SmartKandang",
+    slug: "smartkandang",
+    description:
+      "Platform website dan aplikasi mobile Android untuk pemantauan suhu, kelembapan, serta gas amonia kandang ayam secara real-time, lengkap dengan grafik riwayat tanggal, notifikasi threshold desktop & FCM Android, integrasi chatbot, dan DevOps Control Plane terisolasi (NDA).",
+    image: "",
+    visualMode: "nda-schematic",
+    ndaSpec: smartKandangNdaSpec,
+    tags: ["NextJS", "NestJS", "PostgreSQL", "Flutter", "Firebase", "Docker", "Cloudflare Tunnel"],
+    type: "Web & Mobile - Telemetry & DevOps Platform",
+    role: "Fullstack",
+    team: "Group",
+    repoUrl: null,
+    liveUrl: null,
+    detailHref: "/projects/smartkandang",
+    coreCapabilities: [
+      "Web Dashboard (Next.js, NestJS, PostgreSQL) & Mobile Android (Flutter, Firebase FCM) dengan grafik tanggal dan alert threshold",
+      "Arsitektur modular: 15 modul domain NestJS, Next.js route-groups, serta Flutter Layered + GetIt & 14 Providers plus integrasi chatbot",
+      "Isolated DevOps Control Plane (Zero-GHCR Git Runner, 0-Retry Auto-Rollback, Ephemeral PAT, Operator PIN, & Pure-MQTT Chunked OTA)",
+    ],
+  },
   {
     title: "FutsalPro",
     slug: "futsalpro",
@@ -96,6 +118,7 @@ export const allProjects: Project[] = [
 ];
 
 export const featuredProjectTitles = [
+  "SmartKandang",
   "FutsalPro",
   "RideAssist",
   "IDAMAN-TSL",
@@ -116,6 +139,9 @@ export const projectTechIcons: ProjectTechIconMap = {
   Midtrans: "https://midtrans.com/assets/img/logo.svg",
   Vercel: "https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/vercel.svg",
   PostgreSQL: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg",
+  NestJS: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nestjs/nestjs-original.svg",
+  Docker: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
+  "Cloudflare Tunnel": "https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/cloudflare.svg",
   Flutter: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg",
   Firebase: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg",
   "NextJS (Server)": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg",
@@ -202,6 +228,14 @@ export const techStack: TechStackCategory[] = [
         name: "MySQL",
         logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg",
       },
+      {
+        name: "Prisma",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/prisma/prisma-original.svg",
+      },
+      {
+        name: "Python",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg",
+      },
     ],
   },
   {
@@ -231,6 +265,14 @@ export const techStack: TechStackCategory[] = [
         name: "Docker",
         logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
       },
+      {
+        name: "Cloudflare Tunnel",
+        logo: "https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/cloudflare.svg",
+      },
+      {
+        name: "Linux",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg",
+      },
     ],
   },
 ];
@@ -252,6 +294,6 @@ export const heroProfile = {
   name: "M. Fauzan",
   role: "Software Engineer",
   // Letakkan file foto diri di /public/profile.jpg (atau ganti path ini sesuai nama file foto kamu)
-  image: "/Profile2.jpg",
+  image: "/fotoMe.jpg",
   location: "Bandung, ID",
 };

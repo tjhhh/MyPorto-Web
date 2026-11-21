@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import { ArrowDownRight, ArrowUpRight, Menu, X } from "lucide-react";
 import type { NavLink } from "@/app/_types/home";
 import { BrandMonogram } from "@/app/_components/ui/BrandMonogram";
+import { useNavbarEffects } from "./useNavbarEffects";
 import styles from "./Navbar.module.css";
 
 type NavbarProps = {
@@ -11,101 +12,11 @@ type NavbarProps = {
 };
 
 export function Navbar({ links }: Readonly<NavbarProps>) {
-  const [activeHref, setActiveHref] = useState(links[0]?.href ?? "");
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isFloating, setIsFloating] = useState(false);
-  const floatingRef = useRef(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileNavId = useId();
-
-  const sectionIds = useMemo(
-    () => links.map((link) => link.href.replace("#", "")).filter(Boolean),
-    [links],
-  );
-
-  useEffect(() => {
-    const updateFloating = () => {
-      // Separate thresholds prevent flicker when scrolling near the boundary.
-      const next = floatingRef.current ? window.scrollY > 16 : window.scrollY >= 64;
-      if (next !== floatingRef.current) {
-        floatingRef.current = next;
-        setIsFloating(next);
-      }
-    };
-
-    const frame = requestAnimationFrame(updateFloating);
-    window.addEventListener("scroll", updateFloating, { passive: true });
-    window.addEventListener("pageshow", updateFloating);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateFloating);
-      window.removeEventListener("pageshow", updateFloating);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!sectionIds.length) return;
-
-    const updateFromHash = () => {
-      const hash = window.location.hash;
-      if (sectionIds.includes(hash.slice(1))) setActiveHref(hash);
-    };
-
-    const frame = requestAnimationFrame(updateFromHash);
-    window.addEventListener("hashchange", updateFromHash);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => Math.abs(a.boundingClientRect.top - 96) - Math.abs(b.boundingClientRect.top - 96));
-        if (visible.length) setActiveHref(`#${visible[0].target.id}`);
-      },
-      { rootMargin: "-96px 0px -55% 0px", threshold: 0 },
-    );
-
-    sectionIds.forEach((id) => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
-
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("hashchange", updateFromHash);
-    };
-  }, [sectionIds]);
-
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) setIsMobileMenuOpen(false);
-    };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsMobileMenuOpen(false);
-        menuButtonRef.current?.focus();
-      }
-    };
-    const handleOutsidePress = (event: PointerEvent) => {
-      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("pointerdown", handleOutsidePress);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("pointerdown", handleOutsidePress);
-    };
-  }, [isMobileMenuOpen]);
+  const { activeHref, isFloating, isMobileMenuOpen, setIsMobileMenuOpen } =
+    useNavbarEffects({ links, headerRef, menuButtonRef });
 
   return (
     <header
@@ -118,7 +29,7 @@ export function Navbar({ links }: Readonly<NavbarProps>) {
           <a
             href="#about"
             className={styles.brand}
-            aria-label="Muhammad Fauzan — back to About"
+            aria-label="Muhammad Fauzan - back to About"
             onClick={() => setIsMobileMenuOpen(false)}
           >
             <BrandMonogram size={34} />

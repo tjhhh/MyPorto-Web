@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "results": [
+    "Six named projects, direct selection, scoped keyboard navigation, and wraparound",
+    "Two consecutive arrow presses retain the same focused DOM control from both preview and View project",
+    "Mouse drag changes project without opening details",
+    "1440px: no overflow, 44px controls, detail sizing, case-study link, gallery, zoom-first Escape, focus containment/return, scroll unlock",
+    "1567px: no overflow, 44px controls, detail sizing, case-study link, gallery, zoom-first Escape, focus containment/return, scroll unlock",
+    "900px: no overflow, 44px controls, detail sizing, case-study link, gallery, zoom-first Escape, focus containment/return, scroll unlock",
+    "390px: no overflow, 44px controls, detail sizing, case-study link, gallery, zoom-first Escape, focus containment/return, scroll unlock",
+    "360px: no overflow, 44px controls, detail sizing, case-study link, gallery, zoom-first Escape, focus containment/return, scroll unlock",
+    "Real touch swipe changes project; vertical gesture neither navigates nor opens modal",
+    "Optional live demo preserved; failed image has a usable details fallback",
+    "Reduced motion disables slide animations"
+  ],
+  "errors": []
+}

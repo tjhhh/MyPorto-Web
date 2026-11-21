@@ -1,8 +1,24 @@
+export type NdaArchitectureNode = {
+  zone: string;
+  title: string;
+  detail: string;
+  primary?: boolean;
+};
+
+export type NdaArchitectureSpec = {
+  classification: string;
+  scopeLabel: string;
+  nodes: NdaArchitectureNode[];
+  footnote: string;
+};
+
 export type Project = {
   title: string;
   slug: string;
   description: string;
   image: string;
+  visualMode?: "image" | "nda-schematic";
+  ndaSpec?: NdaArchitectureSpec;
   tags: string[];
   type: string;
   role: "Fullstack" | "Backend" | "Frontend" | "App Development";

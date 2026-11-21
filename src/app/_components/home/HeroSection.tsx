@@ -21,8 +21,8 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-6 max-w-xl font-sans text-base leading-[1.75] text-ink-secondary sm:text-[17px]">
-            I’m Muhammad Fauzan, a software engineer building web applications,
-            mobile experiences, and real-time IoT systems.
+            I’m Muhammad Fauzan, a fullstack developer building web
+            applications, mobile experiences, and cloud backend systems.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -48,7 +48,7 @@ export function HeroSection() {
             className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-beige/60 pt-5 font-mono text-[13px] leading-relaxed text-ink-secondary"
           >
             <li>{allProjects.length} selected projects</li>
-            <li>Full-stack &amp; IoT</li>
+            <li>Fullstack Developer</li>
             <li>Telkom University</li>
           </ul>
         </div>

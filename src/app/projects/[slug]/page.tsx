@@ -1,45 +1,41 @@
-import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
-  ExternalLink,
-  ArrowRight,
-  Shield,
-  Database,
-  Terminal,
-  Lock,
-  Zap,
   Activity,
-  Cpu,
-  Layers,
-  Sliders,
-  Smartphone,
-  Globe,
-  Bell,
-  RefreshCw,
-  FolderTree,
-  Compass,
-  Radio,
-  FileCheck,
-  Calendar,
-  CreditCard,
-  Mail,
-  CheckCircle2,
-  Sparkles,
   AlertTriangle,
+  Bell,
+  Calendar,
+  Compass,
+  Cpu,
+  CreditCard,
+  Database,
+  ExternalLink,
+  FileCheck,
+  FolderTree,
+  Globe,
+  Layers,
+  Lock,
+  Mail,
+  Radio,
+  RefreshCw,
+  Shield,
+  Smartphone,
+  Terminal,
+  Zap,
 } from "lucide-react";
 import {
+  FeatureShowcase,
   ProjectDetailFooter,
   ProjectDetailNavbar,
-  FeatureShowcase,
   ProjectNextChapter,
 } from "@/app/_components/project-detail";
 import {
-  projectsRegistry,
-  projectOrder,
   getProjectNavigation,
+  projectOrder,
+  projectsRegistry,
 } from "@/app/_data/projects-registry";
+import { NdaArchitecturePlate } from "@/app/_components/ui/NdaArchitecturePlate";
 
 type ProjectDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -64,7 +60,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${project.projectName} — Engineering Monograph Dossier`,
+    title: `${project.projectName} | Case Study`,
     description: project.hero.description,
   };
 }
@@ -73,68 +69,67 @@ function resolveCapabilityIcon(iconName?: string) {
   switch (iconName?.toLowerCase()) {
     case "calendar_today":
     case "calendar":
-      return <Calendar className="h-5 w-5" />;
+      return <Calendar className="h-5 w-5" aria-hidden="true" />;
     case "credit_card":
     case "payment":
-      return <CreditCard className="h-5 w-5" />;
+    case "payments":
+      return <CreditCard className="h-5 w-5" aria-hidden="true" />;
     case "mail":
     case "email":
-      return <Mail className="h-5 w-5" />;
+      return <Mail className="h-5 w-5" aria-hidden="true" />;
     case "shield":
     case "security":
-      return <Shield className="h-5 w-5" />;
+      return <Shield className="h-5 w-5" aria-hidden="true" />;
     case "database":
     case "storage":
-      return <Database className="h-5 w-5" />;
+      return <Database className="h-5 w-5" aria-hidden="true" />;
     case "terminal":
     case "code":
-      return <Terminal className="h-5 w-5" />;
+      return <Terminal className="h-5 w-5" aria-hidden="true" />;
     case "lock":
     case "auth":
-      return <Lock className="h-5 w-5" />;
+      return <Lock className="h-5 w-5" aria-hidden="true" />;
     case "zap":
     case "bolt":
     case "speed":
-      return <Zap className="h-5 w-5" />;
+      return <Zap className="h-5 w-5" aria-hidden="true" />;
     case "activity":
     case "monitoring":
-      return <Activity className="h-5 w-5" />;
+      return <Activity className="h-5 w-5" aria-hidden="true" />;
     case "cpu":
     case "chip":
-      return <Cpu className="h-5 w-5" />;
-    case "layers":
-    case "stack":
-      return <Layers className="h-5 w-5" />;
+      return <Cpu className="h-5 w-5" aria-hidden="true" />;
     case "smartphone":
     case "mobile":
-      return <Smartphone className="h-5 w-5" />;
+      return <Smartphone className="h-5 w-5" aria-hidden="true" />;
     case "globe":
     case "web":
-      return <Globe className="h-5 w-5" />;
+      return <Globe className="h-5 w-5" aria-hidden="true" />;
     case "bell":
     case "notifications":
-      return <Bell className="h-5 w-5" />;
+      return <Bell className="h-5 w-5" aria-hidden="true" />;
     case "refresh":
     case "sync":
-      return <RefreshCw className="h-5 w-5" />;
+      return <RefreshCw className="h-5 w-5" aria-hidden="true" />;
     case "folder":
     case "tree":
-      return <FolderTree className="h-5 w-5" />;
+      return <FolderTree className="h-5 w-5" aria-hidden="true" />;
     case "compass":
     case "navigation":
-      return <Compass className="h-5 w-5" />;
+    case "explore":
+      return <Compass className="h-5 w-5" aria-hidden="true" />;
     case "radio":
     case "wireless":
-      return <Radio className="h-5 w-5" />;
+      return <Radio className="h-5 w-5" aria-hidden="true" />;
     case "file":
     case "document":
-      return <FileCheck className="h-5 w-5" />;
+      return <FileCheck className="h-5 w-5" aria-hidden="true" />;
     case "alert":
     case "warning":
     case "report_problem":
-      return <AlertTriangle className="h-5 w-5" />;
+      return <AlertTriangle className="h-5 w-5" aria-hidden="true" />;
     default:
-      return <Sparkles className="h-5 w-5" />;
+      return <Layers className="h-5 w-5" aria-hidden="true" />;
   }
 }
 
@@ -165,18 +160,18 @@ export default async function ProjectDetailPage({
   const hasLiveUrl = Boolean(
     projectData.hero.primaryAction.href &&
       !projectData.hero.primaryAction.href.includes("github.com") &&
-      projectData.hero.primaryAction.href.startsWith("http")
+      projectData.hero.primaryAction.href.startsWith("http"),
   );
+  const isNdaProject =
+    projectData.visualMode === "nda-schematic" && Boolean(projectData.ndaSpec);
 
   return (
     <div
       id="top"
       className="min-h-screen bg-background text-foreground selection:bg-maroon selection:text-milky-white"
     >
-      {/* Editorial Navigation Header */}
       <ProjectDetailNavbar
         projectName={projectData.projectName}
-        sectionLabel="Engineering Monograph"
         chapterNumber={chapterNumber}
         totalChapters={totalChapters}
         backHref="/#projects"
@@ -186,361 +181,321 @@ export default async function ProjectDetailPage({
       />
 
       <main>
-        {/* ================================================================= */}
-        {/* COVER PLATE & HERO OPENING SCENE                                  */}
-        {/* ================================================================= */}
-        <section className="border-b border-beige/35 bg-surface-container-low/40 py-12 md:py-20">
+        {/* Hero */}
+        <section className="border-b border-beige/50 bg-surface-container-low/40 py-10 md:py-16">
           <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
-            {/* Chapter Telemetry Ribbon */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-beige/35 pb-5 font-mono text-[11px] tracking-[0.2em] uppercase">
-              <div className="flex flex-wrap items-center gap-2 text-maroon font-semibold">
-                <span className="whitespace-nowrap">[ CHAPTER {chapterNumber} OF {totalChapters} ]</span>
-                <span className="hidden xs:inline-block h-[1px] w-4 sm:w-6 bg-maroon/40 shrink-0" />
-                <span className="whitespace-nowrap text-ink-muted">{projectData.metadata.category}</span>
-              </div>
-
-              <div className="flex items-center gap-4 text-ink-muted text-[10px]">
-                <span>ROLE: {projectData.metadata.role}</span>
-                <span className="text-beige-dark">/</span>
-                <span>TIMELINE: {projectData.metadata.timeline}</span>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-beige/50 pb-4 font-sans text-[13px] text-ink-muted">
+              <span className="font-medium text-maroon">
+                {projectData.metadata.category}
+              </span>
+              <span className="font-mono text-[12px] tabular-nums">
+                {chapterNumber} / {totalChapters} · {projectData.metadata.role} ·{" "}
+                {projectData.metadata.timeline}
+              </span>
             </div>
 
-            {/* Monumental Headline & Abstract Split */}
             <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-8 flex flex-col gap-5">
-                <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-normal tracking-[-0.02em] text-ink leading-[1.08]">
+              <div className="min-w-0 lg:col-span-8">
+                <h1 className="font-display text-[clamp(2rem,4.4vw,4rem)] font-bold leading-[1.08] tracking-[-0.03em] text-obsidian">
                   {projectData.hero.title}
-                </h2>
+                </h1>
 
-                <p className="max-w-2xl border-l-2 border-maroon pl-5 text-[17px] sm:text-[19px] leading-[1.65] text-ink-secondary">
+                <p className="mt-5 max-w-[65ch] font-sans text-[16px] leading-[1.75] text-ink-secondary sm:text-[17px]">
                   {projectData.hero.description}
                 </p>
 
-                {/* Tech Pills */}
-                <div className="mt-2 flex flex-wrap items-center gap-2 pt-2">
+                <ul
+                  aria-label="Key topics"
+                  className="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-sans text-[13px] text-ink-secondary"
+                >
                   {projectData.hero.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center gap-1.5 border border-beige/60 bg-surface-container-lowest px-3 py-1 font-mono text-[10px] tracking-[0.14em] uppercase text-ink shadow-xs"
-                    >
-                      <span className="h-1 w-1 rounded-full bg-maroon" />
+                    <li key={tag} className="border-b border-beige/70 pb-0.5">
                       {tag}
-                    </span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
 
-              {/* Primary Launch Action Callout */}
-              <div className="lg:col-span-4 flex flex-col lg:items-end gap-3">
-                {hasLiveUrl && (
+              {hasLiveUrl && (
+                <div className="flex lg:col-span-4 lg:justify-end">
                   <a
                     href={projectData.hero.primaryAction.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 border border-maroon bg-maroon px-7 py-4 font-mono text-[11px] tracking-[0.18em] uppercase text-milky-white transition-all duration-300 hover:bg-maroon-dark hover:border-maroon-dark shadow-sm hover:shadow w-full sm:w-auto"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[2px] bg-maroon px-6 py-3 font-sans text-[14px] font-semibold text-milky-white transition-colors hover:bg-maroon-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon sm:w-auto"
                   >
-                    <span>{projectData.hero.primaryAction.label || "Launch Platform"}</span>
-                    <ExternalLink className="h-4 w-4" />
+                    <span>
+                      {projectData.hero.primaryAction.label || "Launch platform"}
+                    </span>
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   </a>
-                )}
-
-                <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-ink-muted">
-                  SYSTEM ARCHIVE LEDGER · MONOGRAPH {chapterNumber}
-                </span>
-              </div>
+                </div>
+              )}
             </div>
 
-            {/* Panoramic Display Viewport with Editorial Matting */}
-            <div className="mt-10 md:mt-12">
-              <div className="border border-beige/40 bg-obsidian text-cream-dark p-3 md:p-4 shadow-xl">
-                {/* Viewport Telemetry Banner */}
-                <div className="flex items-center justify-between border-b border-milky-white/10 pb-3 mb-3 font-mono text-[9px] tracking-[0.18em] uppercase text-cream-dark/60">
-                  <div className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-maroon-glow" />
-                    <span>FIG. 01A — PRIMARY PRODUCTION INTERFACE SURFACE</span>
+            {/* Flat hairline metrics row */}
+            {projectData.hero.metrics.length > 0 && (
+              <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-beige/50 pt-6 sm:grid-cols-4">
+                {projectData.hero.metrics.map((metric) => (
+                  <div key={metric.label} className="min-w-0">
+                    <dt className="font-sans text-[12px] text-ink-muted">
+                      {metric.label}
+                    </dt>
+                    <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-obsidian sm:text-[26px]">
+                      {metric.value}
+                    </dd>
                   </div>
-                  <div className="hidden sm:flex items-center gap-3">
-                    <span>STATE: VERIFIED DEPLOYMENT</span>
-                    <span>ARCHIVE REF: {slug.toUpperCase()}-2026</span>
-                  </div>
-                </div>
+                ))}
+              </dl>
+            )}
 
-                {/* Main Mockup Viewport */}
-                <div className="relative aspect-video w-full overflow-hidden bg-obsidian-card">
+            {/* Clean hero display figure */}
+            <figure className="mt-10">
+              {isNdaProject && projectData.ndaSpec ? (
+                <div className="min-h-[300px] w-full overflow-hidden border border-beige/40 bg-obsidian md:aspect-video">
+                  <NdaArchitecturePlate
+                    projectName={projectData.projectName}
+                    spec={projectData.ndaSpec}
+                    variant="hero"
+                  />
+                </div>
+              ) : (
+                <div className="relative aspect-video w-full overflow-hidden border border-beige/40 bg-obsidian">
                   <Image
-                    alt={`${projectData.projectName} master mockup`}
+                    alt={
+                      projectData.hero.image.alt ||
+                      `${projectData.projectName} interface`
+                    }
                     src={projectData.hero.image.src}
                     fill
                     sizes="(max-width: 1280px) 100vw, 1200px"
                     priority
-                    className="object-contain"
+                    className="object-contain p-3 sm:p-4"
                   />
                 </div>
-              </div>
-            </div>
+              )}
+              <figcaption className="mt-2.5 font-sans text-[13px] text-ink-muted">
+                {isNdaProject
+                  ? `${projectData.projectName} system topology (production UI withheld under NDA).`
+                  : `${projectData.projectName} primary production interface.`}
+              </figcaption>
+            </figure>
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* SECTION 01 & 02: TECHNICAL ABSTRACT & ENGINEERING CHALLENGE       */}
-        {/* ================================================================= */}
-        <section className="py-16 md:py-24 border-b border-beige/35">
+        {/* Overview & Key Engineering Challenge */}
+        <section className="border-b border-beige/50 py-12 md:py-20">
           <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-              {/* Left Column: Project Overview & Abstract (7 cols) */}
-              <div id="overview" className="scroll-mt-24 lg:col-span-7 flex flex-col gap-6">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.2em] uppercase text-maroon font-semibold border-b border-beige/35 pb-3">
-                  <span className="whitespace-nowrap">[ SECTION 01 // OVERVIEW ]</span>
-                  <span className="hidden xs:inline-block h-[1px] w-4 sm:w-6 bg-maroon/40 shrink-0" />
-                  <span className="whitespace-nowrap text-ink-muted">TECHNICAL DOSSIER</span>
-                </div>
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+              <div id="overview" className="min-w-0 scroll-mt-24 lg:col-span-7">
+                <h2 className="font-display text-3xl font-bold tracking-[-0.02em] text-obsidian sm:text-4xl">
+                  {projectData.overview.title || "Overview"}
+                </h2>
 
-                <h3 className="font-display text-3xl sm:text-4xl font-normal tracking-[-0.02em] text-ink">
-                  {projectData.overview.title || "Latar Belakang & Solusi Proyek"}
-                </h3>
-
-                <div className="space-y-6 text-[16px] sm:text-[17px] leading-[1.75] text-ink-secondary">
+                <div className="mt-6 max-w-[65ch] space-y-5 font-sans text-[15px] leading-[1.8] text-ink-secondary sm:text-base">
                   {projectData.overview.paragraphs.map((p, index) => {
-                    const isChallenge = p.startsWith("THE CHALLENGE:") || p.startsWith("TANTANGAN:");
-                    const isSolution = p.startsWith("THE SOLUTION:") || p.startsWith("SOLUSI:");
+                    const isChallenge =
+                      p.startsWith("THE CHALLENGE:") ||
+                      p.startsWith("TANTANGAN:");
+                    const isSolution =
+                      p.startsWith("THE SOLUTION:") || p.startsWith("SOLUSI:");
                     let content = p;
                     let label = "";
 
                     if (isChallenge) {
-                      label = "OPERATIONAL CONTEXT";
-                      content = p.replace("THE CHALLENGE:", "").replace("TANTANGAN:", "").trim();
+                      label = "Challenge";
+                      content = p
+                        .replace("THE CHALLENGE:", "")
+                        .replace("TANTANGAN:", "")
+                        .trim();
                     } else if (isSolution) {
-                      label = "ENGINEERED RESOLUTION";
-                      content = p.replace("THE SOLUTION:", "").replace("SOLUSI:", "").trim();
+                      label = "Resolution";
+                      content = p
+                        .replace("THE SOLUTION:", "")
+                        .replace("SOLUSI:", "")
+                        .trim();
                     }
 
                     return (
-                      <div
-                        key={index}
-                        className={`p-6 border transition-all ${
-                          isChallenge
-                            ? "border-beige/40 bg-surface-container-low/50 border-l-4 border-l-maroon/60"
-                            : isSolution
-                            ? "border-maroon/30 bg-surface-container-lowest border-l-4 border-l-maroon shadow-xs"
-                            : "border-beige/35 bg-surface-container-low/30"
-                        }`}
-                      >
+                      <p key={index}>
                         {label && (
-                          <span className="block font-mono text-[10px] tracking-[0.18em] uppercase text-maroon font-bold mb-2">
-                            {label}
-                          </span>
+                          <strong className="mr-2 font-semibold text-obsidian">
+                            {label}:
+                          </strong>
                         )}
-                        <p>{content}</p>
-                      </div>
+                        {content}
+                      </p>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Right Column: Key Engineering Challenge Workaround (5 cols) */}
-              <div className="lg:col-span-5 flex flex-col gap-6">
+              <div className="min-w-0 lg:col-span-5">
                 {challenge ? (
-                  <div
+                  <aside
                     id="challenge"
-                    className="scroll-mt-24 border border-beige/40 bg-surface-container-low p-6 sm:p-8 flex flex-col gap-5 shadow-sm"
+                    aria-labelledby="challenge-heading"
+                    className="scroll-mt-24 border-t-2 border-maroon bg-surface-container-low/70 p-6 sm:p-8"
                   >
-                    <div className="flex items-center gap-2 font-mono text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.18em] uppercase text-maroon font-semibold border-b border-beige/35 pb-3">
-                      <span className="whitespace-nowrap">[ SECTION 02 // CRITICAL HURDLE ]</span>
-                    </div>
-
-                    <h4 className="font-display text-2xl font-normal text-ink leading-snug">
+                    <p className="font-sans text-[12px] font-semibold text-maroon">
+                      Key engineering challenge
+                    </p>
+                    <h2
+                      id="challenge-heading"
+                      className="mt-2 font-display text-2xl font-semibold leading-snug tracking-[-0.02em] text-obsidian"
+                    >
                       {challenge.title}
-                    </h4>
+                    </h2>
 
-                    <div className="border-t border-beige/30 pt-4 space-y-4 text-[14px] leading-relaxed text-ink-secondary">
+                    <div className="mt-5 space-y-4 font-sans text-[14px] leading-relaxed text-ink-secondary">
                       <div>
-                        <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-maroon font-bold block mb-1">
-                          THE HURDLE
-                        </span>
-                        <p>{challenge.problem}</p>
+                        <h3 className="font-semibold text-obsidian">Problem</h3>
+                        <p className="mt-1">{challenge.problem}</p>
                       </div>
 
-                      <div className="border-t border-beige/25 pt-3">
-                        <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-maroon font-bold block mb-1">
-                          THE ENGINEERING SOLUTION
-                        </span>
-                        <p>{challenge.solution}</p>
+                      <div className="border-t border-beige/40 pt-4">
+                        <h3 className="font-semibold text-obsidian">
+                          Solution
+                        </h3>
+                        <p className="mt-1">{challenge.solution}</p>
                       </div>
 
                       {challenge.bullets && challenge.bullets.length > 0 && (
-                        <div className="border-t border-beige/25 pt-3">
-                          <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-muted font-bold block mb-2">
-                            ARCHITECTURAL HIGHLIGHTS
-                          </span>
-                          <ul className="space-y-2">
+                        <div className="border-t border-beige/40 pt-4">
+                          <h3 className="font-semibold text-obsidian">
+                            Highlights
+                          </h3>
+                          <ul className="mt-2 list-disc space-y-2 pl-5 marker:text-maroon">
                             {challenge.bullets.map((bullet, idx) => {
                               const colonIdx = bullet.indexOf(":");
                               if (colonIdx !== -1) {
                                 const head = bullet.slice(0, colonIdx);
                                 const tail = bullet.slice(colonIdx + 1);
                                 return (
-                                  <li key={idx} className="flex items-start gap-2">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-maroon mt-1.5 flex-shrink-0" />
-                                    <span>
-                                      <strong className="text-ink font-semibold">{head}:</strong>
-                                      {tail}
-                                    </span>
+                                  <li key={idx}>
+                                    <strong className="font-semibold text-obsidian">
+                                      {head}:
+                                    </strong>
+                                    {tail}
                                   </li>
                                 );
                               }
-                              return (
-                                <li key={idx} className="flex items-start gap-2">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-maroon mt-1.5 flex-shrink-0" />
-                                  <span>{bullet}</span>
-                                </li>
-                              );
+                              return <li key={idx}>{bullet}</li>;
                             })}
                           </ul>
                         </div>
                       )}
 
                       {challenge.result && (
-                        <div className="mt-4 border-l-2 border-maroon pl-4 py-1 italic font-display text-ink text-[15px]">
-                          “{challenge.result}”
-                        </div>
+                        <p className="border-t border-beige/40 pt-4 font-medium text-obsidian">
+                          {challenge.result}
+                        </p>
                       )}
                     </div>
-                  </div>
+                  </aside>
                 ) : (
-                  /* Fallback Quick Metadata Card if no custom challenge */
-                  <div className="border border-beige/35 bg-surface-container-low p-6 flex flex-col gap-4">
-                    <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-maroon font-semibold">
-                      PROJECT PARAMETERS
-                    </span>
-                    <div className="divide-y divide-beige/30 text-sm">
-                      <div className="py-3 flex justify-between">
-                        <span className="text-ink-muted font-mono text-[11px] uppercase">Role</span>
-                        <span className="font-semibold text-ink">{projectData.metadata.role}</span>
-                      </div>
-                      <div className="py-3 flex justify-between">
-                        <span className="text-ink-muted font-mono text-[11px] uppercase">Timeline</span>
-                        <span className="font-semibold text-ink">{projectData.metadata.timeline}</span>
-                      </div>
-                      <div className="py-3 flex justify-between">
-                        <span className="text-ink-muted font-mono text-[11px] uppercase">Domain</span>
-                        <span className="font-semibold text-ink">{projectData.metadata.category}</span>
-                      </div>
+                  <dl className="divide-y divide-beige/50 border-y border-beige/50 text-sm">
+                    <div className="flex justify-between py-3">
+                      <dt className="text-ink-muted">Role</dt>
+                      <dd className="font-semibold text-obsidian">
+                        {projectData.metadata.role}
+                      </dd>
                     </div>
-                  </div>
+                    <div className="flex justify-between py-3">
+                      <dt className="text-ink-muted">Timeline</dt>
+                      <dd className="font-semibold text-obsidian">
+                        {projectData.metadata.timeline}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between py-3">
+                      <dt className="text-ink-muted">Category</dt>
+                      <dd className="font-semibold text-obsidian">
+                        {projectData.metadata.category}
+                      </dd>
+                    </div>
+                  </dl>
                 )}
               </div>
             </div>
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* SECTION 03: SYSTEM ARCHITECTURE & DATA FLOW PIPELINE              */}
-        {/* ================================================================= */}
-        <section id="pipeline" className="scroll-mt-20 py-16 md:py-24 bg-surface-container-low/50 border-b border-beige/35">
+        {/* Architecture & Execution Pipeline (1 -> 2 -> 4 hairline grid) */}
+        <section
+          id="pipeline"
+          className="scroll-mt-20 border-b border-beige/50 bg-surface-container-low/40 py-12 md:py-20"
+        >
           <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-beige/35 pb-8">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.2em] uppercase text-maroon font-semibold">
-                  <span className="whitespace-nowrap">[ SECTION 03 // EXECUTION PIPELINE ]</span>
-                  <span className="hidden xs:inline-block h-[1px] w-4 sm:w-6 bg-maroon/40 shrink-0" />
-                  <span className="whitespace-nowrap text-ink-muted">DATA FLOW BLUEPRINT</span>
-                </div>
-                <h3 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl tracking-[-0.02em] font-normal text-ink">
-                  {architecture.title || "System Architecture"}
-                </h3>
-              </div>
-
-              <p className="mt-4 md:mt-0 max-w-md text-[14px] leading-relaxed text-ink-secondary">
-                Urutan eksekusi transaksi, validasi sesi autentikasi, dan pipeline sinkronisasi data real-time pada arsitektur sistem.
+            <div className="max-w-2xl">
+              <h2 className="font-display text-3xl font-bold tracking-[-0.02em] text-obsidian sm:text-4xl">
+                {architecture.title || "System Architecture"}
+              </h2>
+              <p className="mt-3 font-sans text-[15px] leading-relaxed text-ink-secondary">
+                Execution flow across client interfaces, validation, data
+                persistence, and operational delivery.
               </p>
             </div>
 
-            {/* Interactive Architecture Steps Pipeline Grid */}
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <ol className="mt-10 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {architecture.steps.map((step, idx) => {
                 const stepNum = String(idx + 1).padStart(2, "0");
                 const isCritical = Boolean(step.highlighted);
 
                 return (
-                  <div
+                  <li
                     key={step.title}
-                    className={`relative p-6 border flex flex-col justify-between transition-all duration-300 ${
+                    className={`min-w-0 pt-5 ${
                       isCritical
-                        ? "border-maroon bg-surface-container-lowest shadow-md ring-1 ring-maroon/20"
-                        : "border-beige/35 bg-surface-container-lowest hover:border-beige-dark shadow-xs"
+                        ? "border-t-2 border-maroon"
+                        : "border-t border-beige/70"
                     }`}
                   >
-                    <div>
-                      {/* Step Header */}
-                      <div className="flex items-center justify-between border-b border-beige/25 pb-3 mb-4">
-                        <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-maroon font-bold">
-                          PHASE // {stepNum}
-                        </span>
-                        {isCritical ? (
-                          <span className="border border-maroon bg-maroon/10 px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] uppercase text-maroon font-semibold">
-                            CRITICAL PATH
-                          </span>
-                        ) : (
-                          <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-ink-muted">
-                            PIPELINE NODE
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Step Title */}
-                      <h4 className="font-display text-xl font-normal text-ink tracking-tight">
-                        {step.title}
-                      </h4>
-
-                      {/* Step Description */}
-                      <p className="mt-3 text-[13px] leading-relaxed text-ink-secondary">
-                        {step.body}
-                      </p>
-                    </div>
-
-                    {/* Step Telemetry Sub-row */}
-                    <div className="mt-6 pt-4 border-t border-beige/25 flex items-center justify-between font-mono text-[9px] tracking-[0.14em] uppercase text-ink-muted">
-                      <span>NODE 0{idx + 1}</span>
-                      <span>STATUS: VERIFIED</span>
-                    </div>
-                  </div>
+                    <span
+                      className={`font-mono text-[12px] tabular-nums ${
+                        isCritical
+                          ? "font-semibold text-maroon"
+                          : "text-ink-muted"
+                      }`}
+                    >
+                      {stepNum}
+                    </span>
+                    <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-obsidian">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2.5 font-sans text-[14px] leading-relaxed text-ink-secondary">
+                      {step.body}
+                    </p>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* SECTION 04: TECH STACK SPECIFICATION MATRIX                       */}
-        {/* ================================================================= */}
-        <section id="stack" className="scroll-mt-20 py-16 md:py-24 border-b border-beige/35">
+        {/* Tech Stack Matrix (1 -> 2 -> 3 hairline grid matching TechStackSection) */}
+        <section
+          id="stack"
+          className="scroll-mt-20 border-b border-beige/50 py-12 md:py-20"
+        >
           <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-beige/35 pb-8">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.2em] uppercase text-maroon font-semibold">
-                  <span className="whitespace-nowrap">[ SECTION 04 // SYSTEMS SPECIFICATION ]</span>
-                  <span className="hidden xs:inline-block h-[1px] w-4 sm:w-6 bg-maroon/40 shrink-0" />
-                  <span className="whitespace-nowrap text-ink-muted">PRODUCTION TOOLING</span>
-                </div>
-                <h3 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl tracking-[-0.02em] font-normal text-ink">
-                  Tech Stack
-                </h3>
-              </div>
-
-              <p className="mt-4 md:mt-0 max-w-md text-[14px] leading-relaxed text-ink-secondary">
-                Rasional pemilihan fondasi teknologi, bahasa pemrograman, database, dan protokol integrasi eksternal.
+            <div className="max-w-2xl">
+              <h2 className="font-display text-3xl font-bold tracking-[-0.02em] text-obsidian sm:text-4xl">
+                Tech Stack
+              </h2>
+              <p className="mt-3 font-sans text-[15px] leading-relaxed text-ink-secondary">
+                Core technologies and the specific role each plays in the
+                system.
               </p>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {techStack.map((tech, idx) => {
                 const isObject = typeof tech === "object" && tech !== null;
                 const category = isObject
                   ? tech.category
                   : tech.includes(":")
                   ? tech.slice(0, tech.indexOf(":")).trim()
-                  : `Component 0${idx + 1}`;
+                  : `Component ${String(idx + 1).padStart(2, "0")}`;
                 const name = isObject
                   ? tech.name
                   : tech.includes(":")
@@ -551,37 +506,19 @@ export default async function ProjectDetailPage({
                 return (
                   <div
                     key={isObject ? tech.name : tech}
-                    className="border border-beige/35 bg-surface-container-low/50 p-6 flex flex-col justify-between transition-all duration-300 hover:border-maroon hover:bg-surface-container-lowest shadow-xs group"
+                    className="min-w-0 border-t border-beige/70 pt-5"
                   >
-                    <div>
-                      <div className="flex items-center justify-between border-b border-beige/30 pb-3 mb-3 font-mono text-[10px] tracking-[0.16em] uppercase">
-                        <span className="text-maroon font-bold">{category}</span>
-                        <span className="text-ink-muted">SPEC 0{idx + 1}</span>
-                      </div>
-
-                      <h4 className="font-display text-xl font-normal text-ink group-hover:text-maroon transition-colors">
-                        {name}
-                      </h4>
-
-                      {usage && (
-                        <div className="mt-3.5 pt-3 border-t border-beige/25">
-                          <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-maroon font-bold block mb-1.5">
-                            PENGGUNAAN DALAM SISTEM
-                          </span>
-                          <p className="text-[13px] leading-relaxed text-ink-secondary">
-                            {usage}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-6 pt-3 border-t border-beige/25 flex items-center justify-between font-mono text-[9px] tracking-[0.14em] uppercase text-ink-muted">
-                      <span>VERIFIED SPEC</span>
-                      <span className="inline-flex items-center gap-1.5 text-emerald-700">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                        <span>ACTIVE</span>
-                      </span>
-                    </div>
+                    <p className="font-sans text-[12px] font-medium text-maroon">
+                      {category}
+                    </p>
+                    <h3 className="mt-1.5 font-display text-xl font-semibold leading-snug text-obsidian">
+                      {name}
+                    </h3>
+                    {usage && (
+                      <p className="mt-2.5 font-sans text-[14px] leading-relaxed text-ink-secondary">
+                        {usage}
+                      </p>
+                    )}
                   </div>
                 );
               })}
@@ -589,79 +526,61 @@ export default async function ProjectDetailPage({
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* SECTION 05: CORE CAPABILITIES                                     */}
-        {/* ================================================================= */}
-        <section id="capabilities" className="scroll-mt-20 py-16 md:py-24 bg-surface-container-low/40 border-b border-beige/35">
+        {/* Core Capabilities (flat 2-col hairline list, no boxed cards) */}
+        <section
+          id="capabilities"
+          className="scroll-mt-20 border-b border-beige/50 bg-surface-container-low/40 py-12 md:py-20"
+        >
           <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-beige/35 pb-8">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.2em] uppercase text-maroon font-semibold">
-                  <span className="whitespace-nowrap">[ SECTION 05 // SYSTEM CAPABILITIES ]</span>
-                  <span className="hidden xs:inline-block h-[1px] w-4 sm:w-6 bg-maroon/40 shrink-0" />
-                  <span className="whitespace-nowrap text-ink-muted">FUNCTIONAL SCOPE</span>
-                </div>
-                <h3 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl tracking-[-0.02em] font-normal text-ink">
-                  Core Capabilities
-                </h3>
-              </div>
-
-              <p className="mt-4 md:mt-0 max-w-md text-[14px] leading-relaxed text-ink-secondary">
-                Rincian fitur fungsional utama, kemampuan penanganan transaksi, dan mekanisme keandalan sistem.
+            <div className="max-w-2xl">
+              <h2 className="font-display text-3xl font-bold tracking-[-0.02em] text-obsidian sm:text-4xl">
+                Core Capabilities
+              </h2>
+              <p className="mt-3 font-sans text-[15px] leading-relaxed text-ink-secondary">
+                Functional behaviors, reliability safeguards, and operational
+                workflows delivered by the system.
               </p>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-2 md:grid-cols-2">
               {capabilities.map((cap) => (
                 <div
                   key={cap.title}
-                  className="flex items-start gap-5 border border-beige/35 bg-surface-container-lowest p-6 sm:p-7 transition-all duration-300 hover:border-maroon shadow-xs"
+                  className="min-w-0 border-t border-beige/60 py-6"
                 >
-                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center border border-beige/50 bg-surface-container-low text-maroon">
-                    {resolveCapabilityIcon(cap.icon)}
-                  </div>
-
-                  <div className="flex flex-col">
-                    <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-maroon font-bold">
-                      {cap.label}
+                  <p className="font-sans text-[12px] font-medium text-maroon">
+                    {cap.label}
+                  </p>
+                  <div className="mt-1.5 flex items-center gap-2.5 text-obsidian">
+                    <span className="text-maroon">
+                      {resolveCapabilityIcon(cap.icon)}
                     </span>
-                    <h4 className="mt-1 font-display text-xl font-normal text-ink tracking-tight">
+                    <h3 className="font-display text-xl font-semibold leading-snug">
                       {cap.title}
-                    </h4>
-                    <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
-                      {cap.description}
-                    </p>
+                    </h3>
                   </div>
+                  <p className="mt-2.5 font-sans text-[14px] leading-relaxed text-ink-secondary">
+                    {cap.description}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* SECTION 06: PRODUCTION INTERFACE SHOWCASE                         */}
-        {/* ================================================================= */}
+        {/* Interface Showcase (only rendered when real screenshots exist) */}
         {projectData.showcase && (
-          <section id="showcase" className="scroll-mt-20 py-16 md:py-24 border-b border-beige/35">
+          <section id="showcase" className="scroll-mt-20 py-12 md:py-20">
             <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
-              <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b border-beige/35 pb-8 mb-12">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.2em] uppercase text-maroon font-semibold">
-                    <span className="whitespace-nowrap">[ SECTION 06 // PRODUCTION AUDIT ]</span>
-                    <span className="hidden xs:inline-block h-[1px] w-4 sm:w-6 bg-maroon/40 shrink-0" />
-                    <span className="whitespace-nowrap text-ink-muted">INTERFACE SHOWCASE</span>
-                  </div>
-                  <h3 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl tracking-[-0.02em] font-normal text-ink">
-                    {projectData.showcase.title || "Interface Showcase"}
-                  </h3>
-                </div>
-
-                <p className="mt-4 md:mt-0 max-w-md text-[14px] leading-relaxed text-ink-secondary">
+              <div className="mb-10 max-w-2xl">
+                <h2 className="font-display text-3xl font-bold tracking-[-0.02em] text-obsidian sm:text-4xl">
+                  {projectData.showcase.title || "Interface Showcase"}
+                </h2>
+                <p className="mt-3 font-sans text-[15px] leading-relaxed text-ink-secondary">
                   {projectData.showcase.visualDescription}
                 </p>
               </div>
 
-              {/* Master Showcase Component */}
               <FeatureShowcase
                 features={projectData.showcase.features}
                 fallbackImage={projectData.hero.image.src}
@@ -672,19 +591,16 @@ export default async function ProjectDetailPage({
           </section>
         )}
 
-        {/* ================================================================= */}
-        {/* SEQUENTIAL NEXT CHAPTER TRANSITION                                */}
-        {/* ================================================================= */}
         <ProjectNextChapter
           nextProject={nextProject}
           nextSlug={nextSlug}
           nextChapterNumber={String(
-            ((projectOrder.indexOf(slug) + 1) % projectOrder.length) + 1
+            ((projectOrder.indexOf(slug) + 1) % projectOrder.length) + 1,
           ).padStart(2, "0")}
+          totalChapters={totalChapters}
         />
       </main>
 
-      {/* Technical Colophon Footer */}
       <ProjectDetailFooter
         copyrightLabel={projectData.footer.copyrightLabel}
         links={projectData.footer.links}

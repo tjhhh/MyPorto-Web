@@ -1,106 +1,6 @@
-import { Plus } from "lucide-react";
-
-const experiences = [
-  {
-    id: "coe",
-    company: "COE Integrated & Embedded System",
-    institution: "Telkom University Surabaya",
-    role: "Fullstack Developer",
-    type: "Internship",
-    period: "Agustus 2026 — Present",
-    location: "Surabaya, ID",
-    status: "Sedang berjalan",
-    headline: "Smart Kandang Multi-Platform Software Ecosystem",
-    summary:
-      "Mengembangkan ekosistem web, mobile, dan backend untuk pemantauan kandang ayam closed-house, dari data sensor di lapangan hingga informasi yang digunakan peternak.",
-    contributions: [
-      {
-        before: "Membangun ",
-        highlight: "dashboard web dan aplikasi mobile",
-        after: " dengan Next.js dan Flutter, termasuk cache lokal saat koneksi tidak stabil.",
-      },
-      {
-        before: "Mengembangkan backend dan pipeline ESP32 dengan ",
-        highlight: "latensi sensor ke antarmuka <500 ms",
-        after: ", lengkap dengan kontrol akses dan validasi payload.",
-      },
-      {
-        before: "Mempercepat mitigasi insiden dari ",
-        highlight: "±3 menit menjadi <5 detik",
-        after: " melalui bulk alert acknowledge.",
-      },
-      {
-        before: "Mengekspor ",
-        highlight: "5.000+ baris data dalam <1 detik",
-        after: " langsung di browser, tanpa membebani server.",
-      },
-    ],
-    metrics: [
-      { value: "< 500ms", label: "Telemetry Latency", desc: "Sensor edge ke antarmuka web dan mobile." },
-      { value: "> 95%", label: "Triage Efficiency", desc: "Bulk alert acknowledge untuk penanganan insiden." },
-      { value: "100%", label: "Offline-First", desc: "Local snapshot cache untuk akses data saat koneksi tidak stabil." },
-      { value: "> 5.000", label: "Rows / < 1s", desc: "Ekspor laporan XLSX/CSV di browser." },
-      { value: "Zero-IP", label: "Cloud Cost Saved", desc: "Docker dan Cloudflare Tunnel untuk infrastruktur tanpa sewa IP publik statis." },
-      { value: "81+", label: "QA Scenarios", desc: "Black Box, White Box, dan unit test dengan Jest serta Flutter Test." },
-    ],
-    workflows: [
-      "Agile/Scrum dengan siklus sprint 2 minggu bersama IoT/Hardware Engineer dan stakeholder peternak.",
-      "Standardisasi kontrak skema payload telemetri bersama tim hardware, dokumentasi SRS, dan pemodelan ERD.",
-      "Code review melalui Git Pull Request, serta pipeline Black Box, White Box, dan unit testing (Jest / Flutter Test).",
-    ],
-    techStack: [
-      { category: "Frontend", items: ["Next.js 14+", "TypeScript", "Tailwind CSS", "Recharts", "ExcelJS"] },
-      { category: "Mobile", items: ["Flutter", "Dart", "Provider", "Dio", "FCM"] },
-      { category: "Backend", items: ["NestJS", "Prisma", "PostgreSQL", "JWT RBAC", "Swagger"] },
-      { category: "IoT", items: ["ESP32 Gateway", "HTTP Ingestion", "Telemetry API", "JSON Schema"] },
-      { category: "DevOps", items: ["Docker", "Cloudflare Tunnel", "Nginx", "Ubuntu Linux"] },
-    ],
-  },
-  {
-    id: "media-inti",
-    company: "CV. Media Inti Teknologi",
-    institution: "",
-    role: "Fullstack Developer",
-    type: "Internship",
-    period: "Juli — Agustus 2026",
-    location: "Indonesia",
-    status: "Selesai",
-    headline: "Quenza Conference Information System",
-    summary:
-      "Membangun sistem informasi konferensi bersama tim lintas disiplin, dengan fokus pada portal CMS dan pengelolaan pengguna.",
-    contributions: [
-      {
-        title: "Portal CMS konferensi.",
-        description:
-          "Membangun landing page berbasis React untuk publikasi agenda, profil narasumber, dan informasi registrasi sesi.",
-      },
-      {
-        title: "Manajemen pengguna & autentikasi.",
-        description:
-          "Mengembangkan modul pengelolaan pengguna dengan REST API Laravel dan MySQL. Bersama portal CMS, dua modul inti diselesaikan dalam periode internship 2 bulan.",
-      },
-      {
-        title: "Kolaborasi lintas disiplin.",
-        description:
-          "Menyelaraskan implementasi dengan System Analyst, UI/UX Designer, AI Engineer, dan QA untuk menghasilkan platform konferensi yang andal.",
-      },
-    ],
-    metrics: [
-      { value: "4", label: "Teams Synced", desc: "System Analyst, UI/UX, AI Engineer, dan QA." },
-      { value: "2", label: "Core Modules", desc: "CMS landing page dan manajemen pengguna." },
-      { value: "2 mo", label: "Time-to-Ship", desc: "Juli — Agustus 2026." },
-    ],
-    workflows: [
-      "Kolaborasi lintas disiplin bersama System Analyst, UI/UX Designer, AI Engineer, dan QA Tester.",
-      "Pengembangan REST API secara contract-first dengan version control Git dan workflow GitHub.",
-    ],
-    techStack: [
-      { category: "Frontend", items: ["React", "JavaScript", "HTML5", "CSS3"] },
-      { category: "Backend", items: ["Laravel", "PHP", "MySQL", "REST API"] },
-      { category: "Tools", items: ["Git", "GitHub", "Figma", "Postman"] },
-    ],
-  },
-];
+import Link from "next/link";
+import { ArrowUpRight, Plus } from "lucide-react";
+import { professionalExperiences } from "@/app/_data/experience-data";
 
 export function ExperienceSection() {
   return (
@@ -127,7 +27,7 @@ export function ExperienceSection() {
         </header>
 
         <div className="mx-auto max-w-5xl divide-y divide-beige/60">
-          {experiences.map((experience) => (
+          {professionalExperiences.map((experience) => (
             <article
               key={experience.id}
               aria-labelledby={`experience-${experience.id}`}
@@ -198,6 +98,18 @@ export function ExperienceSection() {
                     </li>
                   ))}
                 </ul>
+
+                {experience.caseStudy && (
+                  <div className="mt-6">
+                    <Link
+                      href={experience.caseStudy.href}
+                      className="inline-flex min-h-11 items-center gap-2 border border-maroon px-4 py-2.5 font-sans text-[14px] font-semibold text-maroon transition-colors duration-200 hover:bg-maroon hover:text-milky-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon"
+                    >
+                      <span>{experience.caseStudy.label}</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
               </div>
 
               <details className="group/technical mt-7 border-t border-beige/60">
@@ -243,7 +155,7 @@ export function ExperienceSection() {
                           <dt className="text-sm font-medium text-obsidian">{metric.label}</dt>
                           <dd className="mt-1 text-sm leading-relaxed">
                             <span className="font-semibold text-maroon">{metric.value}</span>
-                            {" — "}{metric.desc}
+                            {": "}{metric.desc}
                           </dd>
                         </div>
                       ))}

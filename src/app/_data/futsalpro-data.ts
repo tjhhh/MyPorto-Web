@@ -190,8 +190,7 @@ export const futsalProProjectData: ProjectDetailPageData = {
       "© 2026 FutsalPro Detail. Built with Next.js, Supabase, and Midtrans.",
     links: [
       { label: "Home", href: "/" },
-      { label: "Explore Venues", href: "/explore" },
-      { label: "Back to Top", href: "#top" },
+      { label: "All Projects", href: "/projects" },
     ],
   },
 };

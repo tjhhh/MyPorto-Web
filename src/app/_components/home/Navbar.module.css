@@ -88,8 +88,10 @@
 .navLink {
   position: relative;
   display: inline-flex;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
+  justify-content: center;
   color: var(--cream-dark);
   font-family: var(--font-sans), sans-serif;
   font-size: 14px;

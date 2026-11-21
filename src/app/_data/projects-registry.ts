@@ -1,13 +1,14 @@
 import { futsalProProjectData } from "./futsalpro-data";
 import { rideAssistProjectData } from "./rideassist-data";
-
 import { bankSampahProjectData } from "./bank-sampah-data";
 import { hikePassMobileProjectData } from "./hikepass-mobile-data";
 import { hikePassWebsiteProjectData } from "./hikepass-website-data";
 import { idamanTslProjectData } from "./idaman-tsl-data";
+import { smartKandangProjectData } from "./smartkandang-data";
 import type { ProjectDetailPageData } from "@/app/_types/project-detail";
 
 export const projectOrder = [
+  "smartkandang",
   "futsalpro",
   "rideassist",
   "idaman-tsl",
@@ -17,6 +18,7 @@ export const projectOrder = [
 ];
 
 export const projectsRegistry: Record<string, ProjectDetailPageData> = {
+  smartkandang: smartKandangProjectData,
   futsalpro: futsalProProjectData,
   rideassist: rideAssistProjectData,
   "idaman-tsl": idamanTslProjectData,

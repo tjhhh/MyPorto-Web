@@ -1,236 +1,180 @@
 import type { ExperienceItem } from "@/app/_types/experience";
+import type { NdaArchitectureSpec } from "@/app/_types/home";
+
+export const smartKandangNdaSpec: NdaArchitectureSpec = {
+  classification: "NDA RESTRICTED // UI SCREENSHOTS WITHHELD",
+  scopeLabel: "WEB, MOBILE ANDROID & ISOLATED DEVOPS SCOPE",
+  nodes: [
+    {
+      zone: "01 // WEB & NESTJS CORE",
+      title: "Next.js App Router & NestJS Modular",
+      detail: "15 modul domain API, pemantauan real-time, grafik rentang tanggal, dan threshold alert.",
+      primary: true,
+    },
+    {
+      zone: "02 // MOBILE & FIREBASE",
+      title: "Flutter Layered & Firebase FCM",
+      detail: "GetIt service locator, 14 domain Provider terpisah, dan notifikasi alert prioritas Android.",
+    },
+    {
+      zone: "03 // CHATBOT & ALERTING",
+      title: "Integrasi Chatbot & Multi-Channel Alert",
+      detail: "Integrasi antarmuka tanya-jawab kondisi kandang ke web/mobile serta notifikasi desktop dan HP.",
+    },
+    {
+      zone: "04 // ISOLATED DEVOPS CENTER",
+      title: "Control Plane, Zero-GHCR & MQTT OTA",
+      detail: "Stack & DB terpisah (11 model), 0-retry auto-rollback, Ephemeral PAT, Operator PIN, dan OTA.",
+      primary: true,
+    },
+  ],
+  footnote:
+    "Tangkapan layar antarmuka tidak dipublikasikan karena kerahasiaan perusahaan. Topologi dan metrik merefleksikan arsitektur server, aplikasi, dan DevOps terverifikasi.",
+};
 
 export const professionalExperiences: ExperienceItem[] = [
   {
-    id: "coe-telkom",
-    company: "COE Integrated & Embedded System Telkom University Surabaya",
-    companyShort: "COE Telkom Univ",
+    id: "coe",
+    company: "COE Integrated & Embedded System",
+    institution: "Telkom University Surabaya",
     role: "Fullstack Developer",
     type: "Internship",
-    period: "Agustus 2026 — Present",
-    duration: "Present",
+    period: "Agustus 2026 - Present",
     location: "Surabaya, ID",
-    status: "active",
-    statusLabel: "ACTIVE // PRODUCTION",
-    headline: "Smart Kandang Multi-Platform Software & Telemetry Ingestion Ecosystem",
+    status: "Sedang berjalan",
+    headline:
+      "SmartKandang: Platform Pemantauan Telemetri Suhu, Kelembapan, dan Gas Amonia Kandang Ayam",
     summary:
-      "Mengembangkan ekosistem software multi-platform (Web Dashboard Next.js, Mobile App Flutter, dan Backend NestJS) untuk pemantauan closed-house broiler, berfokus pada arsitektur perangkat lunak dan integrasi penyerapan (ingestion) data telemetri dari IoT gateway ESP32 ke sistem cloud.",
-    subsystems: [
+      "Mengembangkan platform web dan aplikasi mobile Android untuk memantau suhu, kelembapan, serta gas amonia pada kandang ayam secara real-time. Dirancang dengan antarmuka yang bersih, nyaman dibaca, dan mudah digunakan oleh peternak maupun admin, dilengkapi riwayat grafik sensor serta chatbot untuk memantau kondisi kandang.",
+    contributions: [
       {
-        title: "Smart Kandang Multi-Platform Software Ecosystem",
-        desc: "Mengembangkan platform pemantauan dan otomasi iklim mikro kandang ayam modern berbasis cloud yang mengintegrasikan Web Dashboard, Mobile App (Flutter), dan pipeline penyerapan data telemetri dari gateway ESP32.",
-        badge: "Multi-Platform",
+        title: "Web Dashboard & Arsitektur Modular (Next.js, NestJS, PostgreSQL).",
+        description:
+          "Merancang dan membangun dashboard pemantauan real-time dengan NestJS Feature-Based Modular Architecture (15 modul domain) serta Next.js App Router berbasis route-group. Dilengkapi filter riwayat telemetri per rentang tanggal dengan grafik presisi, serta peringatan otomatis ke notifikasi desktop dan handphone saat parameter melewati ambang batas.",
       },
       {
-        title: "Web Monitoring & Admin Dashboard",
-        desc: "Membangun dashboard pemantauan real-time untuk parameter lingkungan kritis (suhu, kelembaban, gas amonia, heat index), visualisasi tren telemetri interaktif, multi-kandang, threshold preset, dan audit log insiden.",
-        badge: "Next.js 14+",
+        title: "Aplikasi Mobile Android & State Management (Flutter, Firebase).",
+        description:
+          "Mengembangkan aplikasi Android berarsitektur Layered Architecture dengan 14 domain Provider terpisah dan service locator GetIt untuk menjaga isolasi state. Menyediakan kapabilitas pemantauan dan riwayat data setara versi web, didukung Firebase Cloud Messaging (FCM) untuk pengiriman alert prioritas langsung ke perangkat Android.",
       },
       {
-        title: "Peternak Mobile App (Flutter)",
-        desc: "Merancang dan mengimplementasikan aplikasi mobile lapangan berarsitektur Clean Architecture / MVVM, dilengkapi push notification darurat FCM, bulk alert acknowledge, dan offline-first data caching.",
-        badge: "Mobile App",
+        title: "Integrasi AI Chatbot pada Web & Mobile.",
+        description:
+          "Mengintegrasikan layanan chatbot interaktif terkait kondisi kandang ke antarmuka web dan aplikasi Android, berfokus pada alur percakapan pengguna dan koneksi API frontend-backend tanpa menangani instalasi maupun perancangan logika inti model AI.",
       },
       {
-        title: "Backend API & IoT Ingestion (NestJS & Prisma)",
-        desc: "Mengembangkan arsitektur backend RESTful API micro-modular dengan Role-Based Access Control (Admin, Peternak, Visitor), pipeline penyerapan data edge ESP32, dan validasi Class-Validator ketat.",
-        badge: "Backend Microservices",
+        title: "DevOps Control Plane Terisolasi & Zero-GHCR Runner.",
+        description:
+          "Membangun web control plane terpisah pada stack Docker dan database mandiri (smartkandang_ops, 11 model Prisma) agar proses rilis dan 0-Retry Instant Auto-Rollback tetap berjalan meski backend utama mengalami gangguan. Dilengkapi Mutex Lock, live 4-stage stepper (fetch, build, deploy, healthcheck), serta Git Runner lokal yang menghilangkan ketergantungan kuota registry GHCR.",
       },
       {
-        title: "Sistem Pelaporan & Audit Data Klien",
-        desc: "Merancang generator laporan operasional telemetri berkala (Excel multi-sheet & CSV) yang langsung diproses di sisi browser peramban tanpa membebani komputasi server.",
-        badge: "Client Processing",
+        title: "Multi-Tier Agent, Pure-MQTT OTA & Keamanan Berlapis.",
+        description:
+          "Menghadirkan devops-agent Pure Node.js ESM tanpa dependensi npm eksternal serta orkestrasi Pure-MQTT Chunked OTA (validasi 0xE9 dan checksum SHA-256, dual-bank rollback, strategi rollout CANARY/ALL_ONLINE/MANUAL, serta remote diagnostics). Akses diamankan melalui Unified SSO khusus SUPERADMIN, Operator PIN Guard berbasis bcrypt, Ephemeral GitHub PAT dengan sanitasi log, serta simulasi dry-run rollback.",
       },
-    ],
-    workflows: [
-      "Agile/Scrum 2-week sprint cycle berkolaborasi bersama IoT/Hardware Engineer, Software Engineer, dan Peternak Lapangan.",
-      "Standardisasi kontrak skema payload telemetri bersama tim hardware, dokumentasi SRS, dan pemodelan ERD.",
-      "Code review berbasis Git Pull Request dan pipeline penjaminan mutu (QA) Black Box, White Box, dan Unit Testing otomatis.",
     ],
     metrics: [
       {
-        value: "< 500ms",
-        label: "Real-Time Latency",
-        desc: "Pipeline telemetri sensor edge ESP32 hingga tersaji di antarmuka web & mobile.",
+        value: "15",
+        label: "NestJS Modules",
+        desc: "Feature-based modular architecture per domain beserta shared common/ layer.",
       },
       {
-        value: "> 95%",
-        label: "Triage Efficiency",
-        desc: "Bulk alert acknowledge memangkas waktu mitigasi insiden darurat dari ~3 menit ke <5 detik.",
+        value: "14",
+        label: "Flutter Providers",
+        desc: "Layered architecture + GetIt DI dengan ChangeNotifier terisolasi per domain.",
       },
       {
-        value: "100%",
-        label: "Offline-First Ready",
-        desc: "Local snapshot caching menjamin ketersediaan tampilan data saat internet kandang fluktuatif.",
+        value: "0-Retry",
+        label: "Auto-Rollback",
+        desc: "Pemulihan instan otomatis saat healthcheck gagal, lengkap dengan Mutex Lock & dry-run chaos test.",
       },
       {
-        value: "> 5.000",
-        label: "Rows Export < 1s",
-        desc: "Ekstraksi laporan log sensor XLSX/CSV di browser tanpa memory leak atau lag antarmuka.",
+        value: "11",
+        label: "Isolated Ops Models",
+        desc: "Stack docker-compose.ops.yml dan database smartkandang_ops terpisah dari aplikasi utama.",
       },
       {
-        value: "Zero-IP",
-        label: "Cloud Cost Saved",
-        desc: "Docker Compose & Cloudflare Zero Trust Tunnel mengeliminasi sewa IP publik statis dan hemat biaya server 100%.",
+        value: "1.024 B",
+        label: "Chunked MQTT OTA",
+        desc: "Pembaruan firmware ESP32 via broker lokal bervalidasi 0xE9, SHA-256, dan dual-bank anti-brick.",
       },
       {
-        value: "81+",
-        label: "QA Test Scenarios",
-        desc: "Skenario pengujian komprehensif (BBT & WBT) dan automated unit test di NestJS (Jest) & Flutter Test Suite.",
+        value: "3-Layer",
+        label: "Defense-in-Depth",
+        desc: "Unified SSO khusus SUPERADMIN, Operator PIN Guard (bcrypt), dan Ephemeral PAT tanpa simpan token permanen.",
       },
+    ],
+    workflows: [
+      "Merancang arsitektur modular lintas backend (NestJS feature modules), web (Next.js App Router route-groups), dan mobile (Flutter Layered Architecture + GetIt + 14 Providers).",
+      "Mengelola siklus rilis terisolasi dengan Zero-GHCR Git Runner lokal, 4-stage deployment stepper, dan Chaos/Dry-Run testing (simulateHealthcheckFail) sebelum deploy produksi.",
+      "Menjaga keamanan operasional dengan Unified SSO lintas subdomain (.smartkandang.site), Operator PIN Guard, Ephemeral PAT, dan sanitasi secret otomatis pada log.",
     ],
     techStack: [
       {
         category: "Frontend Web",
-        items: ["Next.js 14+", "TypeScript", "Tailwind CSS", "Recharts", "Lucide Icons", "ExcelJS / SheetJS"],
+        items: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
       },
       {
-        category: "Mobile",
-        items: ["Flutter", "Dart", "Provider", "Dio Interceptors", "Flutter Secure Storage", "Firebase FCM"],
+        category: "Mobile Android",
+        items: ["Flutter", "Dart", "Provider (14 Domain)", "GetIt", "Firebase (FCM)"],
       },
       {
         category: "Backend & Database",
-        items: ["NestJS", "TypeScript", "Prisma ORM", "PostgreSQL", "JWT RBAC", "Swagger OpenAPI", "Class-Validator"],
+        items: ["NestJS", "Prisma ORM", "PostgreSQL"],
       },
       {
-        category: "IoT & Integration",
-        items: ["ESP32 Gateway", "HTTP Ingestion", "Telemetry API", "JSON Schema"],
-      },
-      {
-        category: "DevOps & Tools",
-        items: ["Docker", "Docker Compose", "Cloudflare Tunnel", "Linux Ubuntu", "Nginx", "Git / GitHub", "Postman", "Figma"],
+        category: "DevOps & Infrastructure",
+        items: ["Docker", "Cloudflare Tunnel", "Pure Node.js ESM Agent", "Pure-MQTT OTA"],
       },
     ],
+    caseStudy: {
+      label: "Baca studi kasus SmartKandang",
+      href: "/projects/smartkandang",
+    },
   },
   {
     id: "media-inti",
     company: "CV. Media Inti Teknologi",
-    companyShort: "Media Inti Tech",
+    institution: "",
     role: "Fullstack Developer",
     type: "Internship",
-    period: "Juli — Agustus 2026",
-    duration: "2 Months",
+    period: "Juli - Agustus 2026",
     location: "Indonesia",
-    status: "completed",
-    statusLabel: "COMPLETED // SHIPPED",
-    headline: "Quenza Conference Information System & CMS",
+    status: "Selesai",
+    headline: "Quenza Conference Information System",
     summary:
-      "Membangun sistem informasi konferensi bernama Quenza Conference. Berkolaborasi dalam tim lintas fungsi (System Analyst, UI/UX Designer, AI Engineer, dan QA) untuk menghasilkan platform manajemen konferensi yang andal.",
-    subsystems: [
+      "Membangun sistem informasi konferensi bersama tim lintas disiplin, dengan fokus pada portal CMS dan pengelolaan pengguna.",
+    contributions: [
       {
-        title: "CMS Landing Page Portal",
-        desc: "Merancang dan membangun antarmuka landing page interaktif berbasis React dengan struktur komponen modular yang memudahkan publikasi agenda, profil narasumber, dan registrasi sesi.",
-        badge: "Frontend CMS",
+        title: "Portal CMS konferensi.",
+        description:
+          "Membangun landing page berbasis React untuk publikasi agenda, profil narasumber, dan informasi registrasi sesi.",
       },
       {
-        title: "Manajemen User & Autentikasi",
-        desc: "Mengembangkan modul pengelolaan hak akses pengguna dengan arsitektur RESTful API Laravel dan database relasional MySQL untuk memfasilitasi peran peserta dan administrator.",
-        badge: "Backend & Auth",
+        title: "Manajemen pengguna & autentikasi.",
+        description:
+          "Mengembangkan modul pengelolaan pengguna dengan REST API Laravel dan MySQL. Bersama portal CMS, dua modul inti diselesaikan dalam periode internship 2 bulan.",
       },
       {
-        title: "Kolaborasi Tim Lintas Disiplin",
-        desc: "Bekerja sama erat bersama System Analyst dalam penerjemahan kebutuhan, UI/UX untuk presisi desain, AI Engineer untuk integrasi fitur kecerdasan, dan QA untuk verifikasi kualitas.",
-        badge: "4-Team Sync",
+        title: "Kolaborasi lintas disiplin.",
+        description:
+          "Menyelaraskan implementasi dengan System Analyst, UI/UX Designer, AI Engineer, dan QA untuk menghasilkan platform konferensi yang andal.",
       },
-    ],
-    workflows: [
-      "Berkolaborasi dengan 4 tim lintas disiplin: System Analyst, UI/UX Designer, AI Engineer, dan Quality Assurance.",
-      "Workflow version control terstruktur menggunakan Git dan repositori GitHub.",
-      "Pengembangan berbasis spesifikasi antarmuka terintegrasi REST API.",
     ],
     metrics: [
-      {
-        value: "4 Roles",
-        label: "Cross-Discipline Team",
-        desc: "Sinkronisasi intensif bersama System Analyst, UI/UX, AI Engineer, dan QA.",
-      },
-      {
-        value: "2 Core",
-        label: "Modules Delivered",
-        desc: "Menyelesaikan modul krusial CMS Landing Page dan Manajemen User tepat waktu.",
-      },
-      {
-        value: "100%",
-        label: "Production Handover",
-        desc: "Sistem berhasil diserahterimakan dan siap mendukung operasional kegiatan konferensi.",
-      },
-    ],
-    techStack: [
-      {
-        category: "Frontend",
-        items: ["React", "JavaScript", "HTML5", "CSS3 / Modern CSS"],
-      },
-      {
-        category: "Backend & Database",
-        items: ["Laravel", "PHP", "MySQL", "RESTful API"],
-      },
-      {
-        category: "Version Control & Tools",
-        items: ["Git", "GitHub", "Postman", "Figma"],
-      },
-    ],
-  },
-  {
-    id: "telkom-degree",
-    company: "Telkom University",
-    companyShort: "Telkom Univ (S1)",
-    role: "Software Engineering Student",
-    type: "Formal Degree",
-    period: "2022 — Present",
-    duration: "Year 3",
-    location: "Bandung, Jawa Barat",
-    status: "active",
-    statusLabel: "ACADEMIC // YEAR 3",
-    headline: "S1 Rekayasa Perangkat Lunak (Software Engineering)",
-    summary:
-      "Pendidikan formal ilmu komputer dan rekayasa perangkat lunak dengan penekanan pada analisis algoritma, pemodelan sistem berorientasi objek, aljabar relasional, dan paradigma sistem terdistribusi.",
-    subsystems: [
-      {
-        title: "Software Architecture & Clean Code",
-        desc: "Pemisahan concerns modular, clean architecture, dependency injection, dan design pattern berstandar industri.",
-        badge: "Architecture",
-      },
-      {
-        title: "Database Modeling & ACID Integrity",
-        desc: "Normalisasi relasional, strategi indexing query performa tinggi, dan integritas transaksional data.",
-        badge: "Databases",
-      },
-      {
-        title: "Mobile Systems & Reactive State",
-        desc: "Manajemen lifecycle aplikasi native, caching offline-first, dan state machine reaktif.",
-        badge: "Mobile",
-      },
-      {
-        title: "Quality Assurance & System Verification",
-        desc: "Automated unit testing, pipeline integrasi berkelanjutan, dan verifikasi spesifikasi antarmuka yang ketat.",
-        badge: "Testing",
-      },
+      { value: "4", label: "Teams Synced", desc: "System Analyst, UI/UX, AI Engineer, dan QA." },
+      { value: "2", label: "Core Modules", desc: "CMS landing page dan manajemen pengguna." },
+      { value: "2 mo", label: "Time-to-Ship", desc: "Juli - Agustus 2026." },
     ],
     workflows: [
-      "Rigorous immersion in theoretical computer science & distributed systems.",
-      "Collaborative software engineering studio projects with strict deadlines.",
-    ],
-    metrics: [
-      {
-        value: "Year 3",
-        label: "Academic Progression",
-        desc: "Fokus spesialisasi pada arsitektur sistem backend terdistribusi dan ekosistem mobile.",
-      },
-      {
-        value: "6 Core",
-        label: "Discipline Areas",
-        desc: "Architecture, Database Modeling, Mobile Systems, QA, Interface Engineering, System Security.",
-      },
+      "Kolaborasi lintas disiplin bersama System Analyst, UI/UX Designer, AI Engineer, dan QA Tester.",
+      "Pengembangan REST API secara contract-first dengan version control Git dan workflow GitHub.",
     ],
     techStack: [
-      {
-        category: "Theoretical Foundations",
-        items: ["Data Structures & Algorithms", "Object-Oriented Design", "Relational Algebra", "Distributed Paradigms"],
-      },
-      {
-        category: "Core Disciplines",
-        items: ["Software Architecture", "Database Systems", "Software Quality Assurance", "Interface Engineering"],
-      },
+      { category: "Frontend", items: ["React", "JavaScript", "HTML5", "CSS3"] },
+      { category: "Backend", items: ["Laravel", "PHP", "MySQL", "REST API"] },
+      { category: "Tools", items: ["Git", "GitHub", "Figma", "Postman"] },
     ],
   },
 ];
