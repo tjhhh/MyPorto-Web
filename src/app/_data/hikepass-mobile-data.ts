@@ -32,6 +32,27 @@ export const hikePassMobileProjectData: ProjectDetailPageData = {
   },
   overview: {
     title: "Digitalisasi Perizinan SIMAKSI & Kelestarian Jalur",
+    lead: "HikePass Mobile mendigitalkan perizinan pendakian gunung (SIMAKSI) agar pendaki bisa memesan kuota jalur, check-in mandiri, dan melapor kendala rute tanpa antre panjang di basecamp.",
+    pillars: [
+      {
+        tag: "Permit",
+        title: "Booking & Check-In Mandiri",
+        summary:
+          "Pendaki memilih jalur dan tanggal, mengunggah identitas, lalu melakukan check-in/out lewat aplikasi.",
+      },
+      {
+        tag: "Basecamp",
+        title: "Audit Logistik & Sampah",
+        summary:
+          "Pengelola pos memeriksa daftar barang bawaan naik-turun untuk mengontrol penumpukan sampah plastik.",
+      },
+      {
+        tag: "Safety",
+        title: "Laporan Rute Berbasis GPS",
+        summary:
+          "Kendala jalur dilaporkan bersama koordinat GPS presisi, prakiraan cuaca, dan panduan Assistant Rimba.",
+      },
+    ],
     paragraphs: [
       "Proses perizinan pendakian gunung konvensional (SIMAKSI) di Indonesia sebagian besar masih dikelola secara manual atau melalui situs web terpisah yang kurang responsif. Hal ini menyebabkan antrean panjang di basecamp, kesulitan pemantauan kuota pendaki secara real-time, kurangnya pengawasan terhadap barang bawaan pendaki (yang berkontribusi pada penumpukan sampah di gunung), serta lambatnya respons penanganan kendala rute.",
       "HikePass menawarkan solusi mobile terintegrasi dengan sistem backend real-time. Pendaki dapat memesan izin pendakian sesuai jalur dan tanggal pilihan, mengunggah kartu identitas, melampirkan laporan kondisi rute secara instan, dan melakukan check-in/out secara mandiri. Pengelola basecamp memiliki dasbor audit barang bawaan naik-turun guna mengontrol sampah plastik, serta memonitor laporan rintangan rute pendakian dengan koordinat GPS presisi.",

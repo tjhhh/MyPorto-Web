@@ -25,6 +25,7 @@ import {
   Zap,
 } from "lucide-react";
 import {
+  ChallengeExplorer,
   FeatureShowcase,
   ProjectDetailFooter,
   ProjectDetailNavbar,
@@ -164,6 +165,17 @@ export default async function ProjectDetailPage({
   );
   const isNdaProject =
     projectData.visualMode === "nda-schematic" && Boolean(projectData.ndaSpec);
+  const overviewLead =
+    projectData.overview.lead || projectData.overview.paragraphs[0] || "";
+  const overviewPillars = projectData.overview.pillars;
+  const fallbackOverviewParagraphs = overviewPillars?.length
+    ? []
+    : projectData.overview.paragraphs.slice(projectData.overview.lead ? 0 : 1);
+  const availabilityLabel = isNdaProject
+    ? "Protected under NDA"
+    : hasLiveUrl
+    ? "Live deployment"
+    : "Case study archive";
 
   return (
     <div
@@ -283,142 +295,148 @@ export default async function ProjectDetailPage({
           </div>
         </section>
 
-        {/* Overview & Key Engineering Challenge */}
-        <section className="border-b border-beige/50 py-12 md:py-20">
+        {/* Overview */}
+        <section
+          id="overview"
+          className="scroll-mt-20 border-b border-beige/50 bg-background py-10 md:py-16 lg:py-20"
+        >
           <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-              <div id="overview" className="min-w-0 scroll-mt-24 lg:col-span-7">
-                <h2 className="font-display text-3xl font-bold tracking-[-0.02em] text-obsidian sm:text-4xl">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-14">
+              <div className="min-w-0 lg:col-span-8">
+                <p className="font-mono text-[12px] tabular-nums text-maroon">
+                  01 · Overview
+                </p>
+                <h2 className="mt-3 font-display text-[clamp(1.75rem,3.4vw,2.65rem)] font-bold leading-[1.12] tracking-[-0.025em] text-obsidian">
                   {projectData.overview.title || "Overview"}
                 </h2>
 
-                <div className="mt-6 max-w-[65ch] space-y-5 font-sans text-[15px] leading-[1.8] text-ink-secondary sm:text-base">
-                  {projectData.overview.paragraphs.map((p, index) => {
-                    const isChallenge =
-                      p.startsWith("THE CHALLENGE:") ||
-                      p.startsWith("TANTANGAN:");
-                    const isSolution =
-                      p.startsWith("THE SOLUTION:") || p.startsWith("SOLUSI:");
-                    let content = p;
-                    let label = "";
+                {overviewLead && (
+                  <p className="mt-5 max-w-[62ch] font-sans text-[16px] leading-[1.7] text-obsidian/90 sm:text-[18px]">
+                    {overviewLead}
+                  </p>
+                )}
 
-                    if (isChallenge) {
-                      label = "Challenge";
-                      content = p
-                        .replace("THE CHALLENGE:", "")
-                        .replace("TANTANGAN:", "")
-                        .trim();
-                    } else if (isSolution) {
-                      label = "Resolution";
-                      content = p
-                        .replace("THE SOLUTION:", "")
-                        .replace("SOLUSI:", "")
-                        .trim();
-                    }
-
-                    return (
-                      <p key={index}>
-                        {label && (
-                          <strong className="mr-2 font-semibold text-obsidian">
-                            {label}:
-                          </strong>
-                        )}
-                        {content}
-                      </p>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="min-w-0 lg:col-span-5">
-                {challenge ? (
-                  <aside
-                    id="challenge"
-                    aria-labelledby="challenge-heading"
-                    className="scroll-mt-24 border-t-2 border-maroon bg-surface-container-low/70 p-6 sm:p-8"
-                  >
-                    <p className="font-sans text-[12px] font-semibold text-maroon">
-                      Key engineering challenge
-                    </p>
-                    <h2
-                      id="challenge-heading"
-                      className="mt-2 font-display text-2xl font-semibold leading-snug tracking-[-0.02em] text-obsidian"
-                    >
-                      {challenge.title}
-                    </h2>
-
-                    <div className="mt-5 space-y-4 font-sans text-[14px] leading-relaxed text-ink-secondary">
-                      <div>
-                        <h3 className="font-semibold text-obsidian">Problem</h3>
-                        <p className="mt-1">{challenge.problem}</p>
-                      </div>
-
-                      <div className="border-t border-beige/40 pt-4">
-                        <h3 className="font-semibold text-obsidian">
-                          Solution
-                        </h3>
-                        <p className="mt-1">{challenge.solution}</p>
-                      </div>
-
-                      {challenge.bullets && challenge.bullets.length > 0 && (
-                        <div className="border-t border-beige/40 pt-4">
-                          <h3 className="font-semibold text-obsidian">
-                            Highlights
+                {overviewPillars && overviewPillars.length > 0 ? (
+                  <dl className="mt-8 grid grid-cols-1 gap-x-8 gap-y-6 border-t border-beige/60 pt-6 sm:grid-cols-2">
+                    {overviewPillars.map((pillar) => (
+                      <div key={pillar.tag} className="min-w-0">
+                        <dt className="font-mono text-[11px] font-medium text-maroon">
+                          {pillar.tag}
+                        </dt>
+                        <dd className="mt-1.5">
+                          <h3 className="font-display text-[17px] font-semibold leading-snug text-obsidian">
+                            {pillar.title}
                           </h3>
-                          <ul className="mt-2 list-disc space-y-2 pl-5 marker:text-maroon">
-                            {challenge.bullets.map((bullet, idx) => {
-                              const colonIdx = bullet.indexOf(":");
-                              if (colonIdx !== -1) {
-                                const head = bullet.slice(0, colonIdx);
-                                const tail = bullet.slice(colonIdx + 1);
-                                return (
-                                  <li key={idx}>
-                                    <strong className="font-semibold text-obsidian">
-                                      {head}:
-                                    </strong>
-                                    {tail}
-                                  </li>
-                                );
-                              }
-                              return <li key={idx}>{bullet}</li>;
-                            })}
-                          </ul>
-                        </div>
-                      )}
-
-                      {challenge.result && (
-                        <p className="border-t border-beige/40 pt-4 font-medium text-obsidian">
-                          {challenge.result}
-                        </p>
-                      )}
-                    </div>
-                  </aside>
-                ) : (
-                  <dl className="divide-y divide-beige/50 border-y border-beige/50 text-sm">
-                    <div className="flex justify-between py-3">
-                      <dt className="text-ink-muted">Role</dt>
-                      <dd className="font-semibold text-obsidian">
-                        {projectData.metadata.role}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between py-3">
-                      <dt className="text-ink-muted">Timeline</dt>
-                      <dd className="font-semibold text-obsidian">
-                        {projectData.metadata.timeline}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between py-3">
-                      <dt className="text-ink-muted">Category</dt>
-                      <dd className="font-semibold text-obsidian">
-                        {projectData.metadata.category}
-                      </dd>
-                    </div>
+                          <p className="mt-1.5 font-sans text-[14px] leading-relaxed text-ink-secondary">
+                            {pillar.summary}
+                          </p>
+                        </dd>
+                      </div>
+                    ))}
                   </dl>
+                ) : (
+                  fallbackOverviewParagraphs.length > 0 && (
+                    <div className="mt-6 max-w-[64ch] space-y-5 border-t border-beige/50 pt-6 font-sans text-[15px] leading-[1.75] text-ink-secondary">
+                      {fallbackOverviewParagraphs.map((p, index) => {
+                        const isChallenge =
+                          p.startsWith("THE CHALLENGE:") ||
+                          p.startsWith("TANTANGAN:");
+                        const isSolution =
+                          p.startsWith("THE SOLUTION:") ||
+                          p.startsWith("SOLUSI:");
+                        let content = p;
+                        let label = "";
+
+                        if (isChallenge) {
+                          label = "Context";
+                          content = p
+                            .replace("THE CHALLENGE:", "")
+                            .replace("TANTANGAN:", "")
+                            .trim();
+                        } else if (isSolution) {
+                          label = "Approach";
+                          content = p
+                            .replace("THE SOLUTION:", "")
+                            .replace("SOLUSI:", "")
+                            .trim();
+                        }
+
+                        return (
+                          <div key={index} className="min-w-0">
+                            {label && (
+                              <p className="font-mono text-[11px] font-medium text-maroon">
+                                {label}
+                              </p>
+                            )}
+                            <p className={label ? "mt-1.5" : ""}>{content}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )
                 )}
               </div>
+
+              <aside
+                aria-label="Project specifications"
+                className="min-w-0 border-t-2 border-maroon bg-surface-container-low/70 p-5 sm:p-6 lg:col-span-4"
+              >
+                <p className="font-mono text-[11px] font-medium text-maroon">
+                  Project dossier
+                </p>
+
+                <dl className="mt-4 divide-y divide-beige/50 text-[14px]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                    <dt className="text-ink-muted">Role</dt>
+                    <dd className="text-right font-semibold text-obsidian">
+                      {projectData.metadata.role}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                    <dt className="text-ink-muted">Timeline</dt>
+                    <dd className="text-right font-mono text-[13px] font-medium tabular-nums text-obsidian">
+                      {projectData.metadata.timeline}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                    <dt className="text-ink-muted">Category</dt>
+                    <dd className="text-right font-semibold text-obsidian">
+                      {projectData.metadata.category}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                    <dt className="text-ink-muted">Availability</dt>
+                    <dd className="text-right font-medium text-obsidian">
+                      {availabilityLabel}
+                    </dd>
+                  </div>
+                </dl>
+
+                {challenge && (
+                  <div className="mt-4 border-t border-beige/50 pt-4">
+                    <a
+                      href="#challenge"
+                      className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[2px] border border-obsidian/20 bg-background px-4 py-2.5 font-sans text-[13px] font-semibold text-obsidian transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-maroon hover:bg-maroon hover:text-milky-white active:bg-maroon-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon motion-reduce:transition-none"
+                    >
+                      Jump to engineering challenge
+                    </a>
+                  </div>
+                )}
+              </aside>
             </div>
           </div>
         </section>
+
+        {/* Key Engineering Challenge (Obsidian Dark Chapter) */}
+        {challenge && (
+          <section
+            id="challenge"
+            aria-labelledby="challenge-heading"
+            className="scroll-mt-20 border-b border-beige/20 bg-obsidian py-12 text-cream-dark md:py-16 lg:py-20"
+          >
+            <ChallengeExplorer challenge={challenge} />
+          </section>
+        )}
 
         {/* Architecture & Execution Pipeline (1 -> 2 -> 4 hairline grid) */}
         <section

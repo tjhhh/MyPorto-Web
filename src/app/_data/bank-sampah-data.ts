@@ -32,6 +32,27 @@ export const bankSampahProjectData: ProjectDetailPageData = {
   },
   overview: {
     title: "Tantangan & Solusi Proyek",
+    lead: "HijauKu memudahkan warga menghitung estimasi nilai tukar sampah plastik dan kertas secara transparan lewat portal web ringan yang tetap cepat di ponsel berspesifikasi rendah.",
+    pillars: [
+      {
+        tag: "Calculator",
+        title: "Kalkulator Klien Instan",
+        summary:
+          "JavaScript lokal menghitung estimasi rupiah berdasarkan bobot setoran (kg) tanpa menunggu respon server.",
+      },
+      {
+        tag: "Speed",
+        title: "Ringan di Ponsel Menengah",
+        summary:
+          "Dibangun dengan HTML5 semantik, Bootstrap 5, dan CSS murni dengan waktu muat di bawah 250ms.",
+      },
+      {
+        tag: "Logistics",
+        title: "Pengajuan Setor Warga",
+        summary:
+          "Formulir penjemputan sampah dan katalog kategori daur ulang disusun agar mudah diisi di layar kecil.",
+      },
+    ],
     paragraphs: [
       "TANTANGAN: Masyarakat sering kali mengalami kesulitan dalam memonitor nilai tukar sampah daur ulang karena pendataan pos sampah yang masih manual dan kurang transparan. Situs web informasi yang ada sebelumnya lambat diakses dari ponsel berspesifikasi rendah serta memiliki navigasi yang rumit.",
       "SOLUSI: HijauKu menyederhanakan perhitungan insentif daur ulang sampah. Menggunakan HTML5 semantik dan sistem grid Bootstrap, portal ini menyajikan antarmuka yang sangat ringan dan cepat dimuat. Dilengkapi utilitas JavaScript lokal untuk menghitung estimasi rupiah dari setoran plastik/kertas guna meningkatkan partisipasi pelestarian lingkungan warga.",

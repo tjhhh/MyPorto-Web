@@ -32,6 +32,27 @@ export const rideAssistProjectData: ProjectDetailPageData = {
   },
   overview: {
     title: "Latar Belakang & Solusi Proyek",
+    lead: "RideAssist membantu pemilik sepeda motor melacak riwayat servis, odometer, dan masa pakai komponen secara lokal di perangkat tanpa bergantung pada sinkronisasi cloud terus-menerus.",
+    pillars: [
+      {
+        tag: "Storage",
+        title: "Offline-First SQLite",
+        summary:
+          "Riwayat servis, odometer, dan log perjalanan disimpan lokal demi menjaga privasi rute dan hemat baterai.",
+      },
+      {
+        tag: "Telemetry",
+        title: "GPS Noise Filtering",
+        summary:
+          "Filter koordinat adaptif menyaring drift saat motor berhenti agar jarak tempuh tercatat presisi di latar belakang.",
+      },
+      {
+        tag: "Maintenance",
+        title: "Pelacakan Komponen",
+        summary:
+          "Memantau usia pakai oli, busi, dan arsip nota bengkel beserta cadangan cloud opsional saat online.",
+      },
+    ],
     paragraphs: [
       "TANTANGAN: Pemilik sepeda motor sering kesulitan melacak riwayat servis dan masa pakai komponen penting secara akurat. Aplikasi pelacak yang ada di pasar umumnya membebani baterai karena sinkronisasi cloud yang terus-menerus, memerlukan internet stabil, dan berisiko membocorkan data rute perjalanan pribadi pengguna.",
       "SOLUSI: RideAssist hadir dengan konsep offline-first yang menyimpan seluruh data riwayat servis, odometer, dan log perjalanan secara lokal menggunakan SQLite. Dilengkapi mesin pelacak GPS dengan filtering noise adaptif, aplikasi ini mencatat total jarak tempuh secara akurat di latar belakang tanpa membebani daya baterai berlebih."

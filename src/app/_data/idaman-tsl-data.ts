@@ -32,6 +32,27 @@ export const idamanTslProjectData: ProjectDetailPageData = {
   },
   overview: {
     title: "Latar Belakang & Solusi Proyek",
+    lead: "IDAMAN-TSL menyatukan pengelolaan data penangkar, pengedar, dan katalog spesies tumbuhan serta satwa liar (TSL) BBKSDA Jawa Barat dari spreadsheet terfragmentasi ke dalam satu portal terpadu.",
+    pillars: [
+      {
+        tag: "Performance",
+        title: "Muat di Bawah 400ms",
+        summary:
+          "Next.js App Router dan React Server Components mempercepat pemuatan dashboard dibanding portal lama.",
+      },
+      {
+        tag: "Search",
+        title: "Filter Multi-Kriteria",
+        summary:
+          "Pencarian langsung berdasarkan status IUCN, CITES, dan perlindungan pada ribuan data penangkar.",
+      },
+      {
+        tag: "Workflow",
+        title: "Verifikasi Izin Terpusat",
+        summary:
+          "Admin BBKSDA memproses izin konservasi, rekap tahunan, dan kuota penangkaran dalam satu sistem.",
+      },
+    ],
     paragraphs: [
       "TANTANGAN: Operasional tim internal sebelumnya sangat bergantung pada berkas spreadsheet yang terfragmentasi dan portal usang. Alat-alat tersebut memuat halaman sangat lambat, tidak konsisten secara UI, serta sulit dikembangkan seiring bertambahnya struktur tim.",
       "SOLUSI: IDAMAN-TSL mengoordinasikan seluruh sumber daya dalam satu dashboard terpadu. Menggunakan Next.js App Router dan React Server Components yang dioptimalkan, portal ini dapat dimuat dalam waktu kurang dari 400ms. Tailwind CSS digunakan untuk menerapkan sistem desain yang ketat dengan konsistensi visual yang tinggi.",

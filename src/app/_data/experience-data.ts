@@ -140,41 +140,41 @@ export const professionalExperiences: ExperienceItem[] = [
     role: "Fullstack Developer",
     type: "Internship",
     period: "Juli - Agustus 2026",
-    location: "Indonesia",
+    location: "Bandung, ID (Remote)",
     status: "Selesai",
     headline: "Quenza Conference Information System",
     summary:
-      "Membangun sistem informasi konferensi bersama tim lintas disiplin, dengan fokus pada portal CMS dan pengelolaan pengguna.",
+      "Membangun sistem informasi konferensi bersama tim lintas disiplin, dengan fokus pada manajemen pengguna berbasis peran (RBAC), kontrol keamanan, dan portal CMS dinamis.",
     contributions: [
       {
-        title: "Portal CMS konferensi.",
+        title: "Portal CMS dinamis & peta distribusi peserta.",
         description:
-          "Membangun landing page berbasis React untuk publikasi agenda, profil narasumber, dan informasi registrasi sesi.",
+          "Membangun 15+ komponen React reusable bersama Inertia.js dan Tailwind CSS untuk administrasi konferensi serta peta interaktif sebaran peserta menggunakan Leaflet.js.",
       },
       {
-        title: "Manajemen pengguna & autentikasi.",
+        title: "Manajemen pengguna, RBAC & audit logging.",
         description:
-          "Mengembangkan modul pengelolaan pengguna dengan REST API Laravel dan MySQL. Bersama portal CMS, dua modul inti diselesaikan dalam periode internship 2 bulan.",
+          "Mengimplementasikan kontrol akses berbasis peran (RBAC), pengamanan sistem, pencatatan audit, dan pengujian otomatis PHPUnit untuk 4 peran pengguna pada backend Laravel.",
       },
       {
         title: "Kolaborasi lintas disiplin.",
         description:
-          "Menyelaraskan implementasi dengan System Analyst, UI/UX Designer, AI Engineer, dan QA untuk menghasilkan platform konferensi yang andal.",
+          "Menyelaraskan implementasi dengan System Analyst, UI/UX Designer, AI Engineer, dan QA untuk menyelesaikan platform konferensi secara tepat waktu dalam periode magang 2 bulan.",
       },
     ],
     metrics: [
-      { value: "4", label: "Teams Synced", desc: "System Analyst, UI/UX, AI Engineer, dan QA." },
-      { value: "2", label: "Core Modules", desc: "CMS landing page dan manajemen pengguna." },
-      { value: "2 mo", label: "Time-to-Ship", desc: "Juli - Agustus 2026." },
+      { value: "4", label: "User Roles", desc: "RBAC, kontrol keamanan, audit logging, dan automated testing PHPUnit." },
+      { value: "15+", label: "React Components", desc: "Komponen UI reusable beserta peta sebaran peserta berbasis Leaflet.js." },
+      { value: "2 mo", label: "Time-to-Ship", desc: "Juli - Agustus 2026 (Remote)." },
     ],
     workflows: [
       "Kolaborasi lintas disiplin bersama System Analyst, UI/UX Designer, AI Engineer, dan QA Tester.",
-      "Pengembangan REST API secara contract-first dengan version control Git dan workflow GitHub.",
+      "Pengembangan full-stack Laravel + React (Inertia.js) dengan pengujian otomatis PHPUnit dan workflow Git.",
     ],
     techStack: [
-      { category: "Frontend", items: ["React", "JavaScript", "HTML5", "CSS3"] },
-      { category: "Backend", items: ["Laravel", "PHP", "MySQL", "REST API"] },
-      { category: "Tools", items: ["Git", "GitHub", "Figma", "Postman"] },
+      { category: "Frontend", items: ["React", "Inertia.js", "Tailwind CSS", "Leaflet.js"] },
+      { category: "Backend & Database", items: ["Laravel", "PHP", "SQLite"] },
+      { category: "Testing & Tools", items: ["PHPUnit", "Git", "GitHub", "Figma"] },
     ],
   },
 ];

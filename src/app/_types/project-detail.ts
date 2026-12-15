@@ -28,12 +28,35 @@ export type ProjectDetailArchitectureStep = {
   highlighted?: boolean;
 };
 
+export type ProjectOverviewPillar = {
+  tag: string;
+  title: string;
+  summary: string;
+};
+
+export type ProjectChallengeFlowStep = {
+  step: string;
+  label: string;
+  status: "ok" | "fail" | "recover";
+  detail: string;
+};
+
+export type ProjectChallengeFlowSimulation = {
+  heading: string;
+  description: string;
+  normalLabel: string;
+  failureLabel: string;
+  normalSteps: ProjectChallengeFlowStep[];
+  failureSteps: ProjectChallengeFlowStep[];
+};
+
 export type ProjectDetailChallenge = {
   title: string;
   problem: string;
   solution: string;
   bullets?: string[];
   result?: string;
+  flowSimulation?: ProjectChallengeFlowSimulation;
 };
 
 export type ProjectDetailFeature = {
@@ -80,6 +103,8 @@ export type ProjectDetailPageData = {
   };
   overview: {
     title: string;
+    lead?: string;
+    pillars?: ProjectOverviewPillar[];
     paragraphs: string[];
   };
   challenge?: ProjectDetailChallenge;

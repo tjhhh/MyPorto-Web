@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muhammad Fauzan — Resume</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 15mm 16mm 15mm 16mm;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        background: #ffffff;
+        color: #141414;
+        font-family: "Garamond", "Georgia", "Times New Roman", serif;
+        font-size: 10.6pt;
+        line-height: 1.42;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      a {
+        color: #1b4f8a;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .nowrap {
+        white-space: nowrap;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        margin-bottom: 14pt;
+      }
+
+      .name {
+        font-family: "Segoe UI", "Calibri", "Helvetica Neue", Arial, sans-serif;
+        font-size: 22pt;
+        font-weight: 500;
+        letter-spacing: 2.6px;
+        text-transform: uppercase;
+        color: #111111;
+        margin-bottom: 5pt;
+      }
+
+      .contact {
+        font-size: 10pt;
+        color: #262626;
+      }
+
+      .contact .sep {
+        margin: 0 5pt;
+        color: #666666;
+      }
+
+      /* Sections */
+      section {
+        margin-bottom: 13pt;
+      }
+
+      section:last-child {
+        margin-bottom: 0;
+      }
+
+      h2 {
+        font-family: "Segoe UI", "Calibri", "Helvetica Neue", Arial, sans-serif;
+        font-size: 10.2pt;
+        font-weight: 600;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+        color: #111111;
+        border-bottom: 0.85pt solid #222222;
+        padding-bottom: 2.5pt;
+        margin-bottom: 7pt;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .summary {
+        text-align: left;
+      }
+
+      /* Entries */
+      .entry {
+        margin-bottom: 10pt;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .entry:last-child {
+        margin-bottom: 0;
+      }
+
+      .entry-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12pt;
+      }
+
+      .entry-title {
+        font-weight: 700;
+        color: #111111;
+      }
+
+      .entry-subtitle {
+        color: #222222;
+      }
+
+      .entry-meta {
+        white-space: nowrap;
+        color: #222222;
+        font-size: 9.8pt;
+        text-align: right;
+      }
+
+      .project-stack {
+        font-weight: 400;
+        color: #2b2b2b;
+      }
+
+      .project-link {
+        font-weight: 400;
+        font-size: 9.5pt;
+        margin-left: 3pt;
+      }
+
+      .edu-detail {
+        margin-top: 3pt;
+      }
+
+      /* Bullets */
+      ul {
+        margin-top: 4pt;
+        margin-left: 16pt;
+      }
+
+      li {
+        margin-bottom: 3.5pt;
+        padding-left: 2pt;
+      }
+
+      li:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Skills */
+      .skills-section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .skills-list {
+        list-style: none;
+        margin: 0;
+      }
+
+      .skills-list li {
+        margin-bottom: 3pt;
+        padding-left: 0;
+      }
+
+      .skills-list li:last-child {
+        margin-bottom: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <h1 class="name">Muhammad Fauzan</h1>
+      <p class="contact">
+        Bekasi, Indonesia<span class="sep">|</span>081290813970<span class="sep">|</span><a href="mailto:muhfauzann040@gmail.com">muhfauzann040@gmail.com</a><span class="sep">|</span><a href="https://github.com/tjhhh">GitHub</a><span class="sep">|</span><a href="https://mffauzan.site/">Portfolio</a><span class="sep">|</span><a href="https://www.linkedin.com/in/mffauzaannn/">LinkedIn</a>
+      </p>
+    </header>
+
+    <section>
+      <h2>Summary</h2>
+      <p class="summary">
+        Software Engineering undergraduate and Full-Stack Developer building production web, mobile, and real-time telemetry platforms with Next.js, React, Flutter, NestJS, Laravel, and PostgreSQL. Experienced in modular backend architecture, containerized Docker deployments, and isolated DevOps workflows with automated rollback and layered access security.
+      </p>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="entry">
+        <div class="entry-row">
+          <div class="entry-title">Bachelor of Software Engineering</div>
+          <div class="entry-meta">Sep 2023 &ndash; Present</div>
+        </div>
+        <div class="entry-subtitle">Telkom University | Bandung, Indonesia</div>
+        <p class="edu-detail">GPA: 3.59/4.00</p>
+        <p class="edu-detail">
+          Relevant Coursework: Data Structures, Database Systems, Software Engineering, Web Development, Mobile Development.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+
+      <div class="entry">
+        <div class="entry-row">
+          <div class="entry-title">Full-Stack Developer Intern</div>
+          <div class="entry-meta">Aug 2026 &ndash; Present</div>
+        </div>
+        <div class="entry-row">
+          <div class="entry-subtitle">COE Integrated &amp; Embedded System, Telkom University Surabaya</div>
+          <div class="entry-meta">Surabaya, Indonesia</div>
+        </div>
+        <ul>
+          <li>
+            Developed <strong>SmartKandang</strong>, a real-time poultry farm telemetry platform (temperature, humidity, ammonia) across a Next.js App Router dashboard, Android Flutter app, and modular NestJS backend (15 domain modules, PostgreSQL, Prisma).
+          </li>
+          <li>
+            Built a Layered Architecture Flutter app with 14 domain Providers and GetIt DI, delivering historical date-range charts, AI chatbot integration, and threshold alerts via desktop notifications and Firebase Cloud Messaging (FCM).
+          </li>
+          <li>
+            Architected an isolated DevOps Control Plane on a separate Docker stack and database (11 Prisma models) with a local <span class="nowrap">Zero-GHCR</span> Git Runner, Pure Node.js ESM agent, Mutex Lock, and <span class="nowrap">0-Retry</span> <span class="nowrap">auto-rollback</span> with <span class="nowrap">dry-run</span> chaos testing.
+          </li>
+          <li>
+            Secured release operations and multi-subdomain access with Unified SSO, bcrypt Operator PIN Guard, Ephemeral GitHub PAT with automated log sanitization, and Cloudflare Tunnel.
+          </li>
+          <li>
+            <strong>Tech:</strong> Next.js, TypeScript, Flutter, Provider, GetIt, NestJS, Prisma, PostgreSQL, Firebase (FCM), Docker, Cloudflare Tunnel, Linux.
+          </li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-row">
+          <div class="entry-title">Full-Stack Developer Intern</div>
+          <div class="entry-meta">Jul 2026 &ndash; Aug 2026</div>
+        </div>
+        <div class="entry-row">
+          <div class="entry-subtitle">CV. Media Inti Teknologi</div>
+          <div class="entry-meta">Bandung, Indonesia (Remote)</div>
+        </div>
+        <ul>
+          <li>
+            Developed <strong>Quenza Conference System</strong> with role-based user management and a dynamic CMS for conference administration.
+          </li>
+          <li>
+            Implemented RBAC, security controls, audit logging, and automated PHPUnit testing across 4 user roles.
+          </li>
+          <li>
+            Built 15+ reusable React components and interactive participant distribution maps using Leaflet.js and Inertia.js.
+          </li>
+          <li>
+            <strong>Tech:</strong> Laravel, PHP, React, Inertia.js, Tailwind CSS, SQLite, Leaflet.js, PHPUnit, Git.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+
+      <div class="entry">
+        <div class="entry-row">
+          <div>
+            <span class="entry-title">IDAMAN-TSL Jawa Barat</span>
+            <span class="project-stack"> | Next.js, TypeScript, Tailwind CSS</span>
+          </div>
+          <div class="entry-meta">2026</div>
+        </div>
+        <ul>
+          <li>
+            Developed the frontend for BBKSDA Jawa Barat's conservation portal across 8 operational modules (Dashboard, Breeders, Domestic &amp; Foreign Trade, Conservation Institutions, TSL Reference, Verification, and User Management), replacing fragmented spreadsheets.
+          </li>
+          <li>
+            Implemented multi-criteria taxonomy search/filtering (IUCN, CITES, protection status), CRUD workflows, Excel import/export, and dashboard visualizations.
+          </li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-row">
+          <div>
+            <span class="entry-title">RideAssist</span>
+            <span class="project-stack"> | Flutter, Riverpod, SQLite, Firebase</span>
+            <span class="project-link">(<a href="https://github.com/tjhhh/ServiceLog-RideAssisst">GitHub</a>)</span>
+          </div>
+          <div class="entry-meta">2026</div>
+        </div>
+        <ul>
+          <li>
+            Developed an offline-first mobile application for motorcycle maintenance tracking, service history, component lifecycle monitoring, and GPS trip odometer logging.
+          </li>
+          <li>
+            Implemented multi-layer GPS noise filtering (&lt;15m horizontal accuracy, 5m distance threshold, idle-state detection) with local SQLite persistence and optional Firebase cloud backup.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Organizations</h2>
+
+      <div class="entry">
+        <div class="entry-row">
+          <div class="entry-title">Treasurer</div>
+          <div class="entry-meta">Nov 2024 &ndash; Nov 2025</div>
+        </div>
+        <div class="entry-row">
+          <div class="entry-subtitle">Google Developer Groups on Campus, Telkom University</div>
+          <div class="entry-meta">Bandung, Indonesia</div>
+        </div>
+        <ul>
+          <li>Managed chapter budgeting and supported execution of technical events.</li>
+          <li>
+            Collaborated with cross-functional teams to support on-site and online event operations and ensure smooth event execution.
+          </li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-row">
+          <div class="entry-title">Staff of PSDM &ndash; Sport Division</div>
+          <div class="entry-meta">Nov 2024 &ndash; Nov 2025</div>
+        </div>
+        <div class="entry-row">
+          <div class="entry-subtitle">LDK Al-Fath</div>
+          <div class="entry-meta">Bandung, Indonesia</div>
+        </div>
+        <ul>
+          <li>
+            Contributed to the Human Resource Development (PSDM) department, focusing on sports-related programs.
+          </li>
+          <li>
+            Organized and managed activities to strengthen member engagement, teamwork, and coordination.
+          </li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-row">
+          <div class="entry-title">Staff of Syiar</div>
+          <div class="entry-meta">Feb 2024 &ndash; Dec 2024</div>
+        </div>
+        <div class="entry-row">
+          <div class="entry-subtitle">LDF Al-Fath</div>
+          <div class="entry-meta">Bandung, Indonesia</div>
+        </div>
+        <ul>
+          <li>
+            Supported outreach and community engagement programs within the Syiar division.
+          </li>
+          <li>
+            Assisted in organizing events and communication activities to increase participation and awareness.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="skills-section">
+      <h2>Technical Skills</h2>
+      <ul class="skills-list">
+        <li>
+          <strong>Languages &amp; Frameworks:</strong> TypeScript, JavaScript, PHP, Dart, Go, SQL, HTML, CSS, React, Next.js, Vue.js, Tailwind CSS, Bootstrap, Laravel, NestJS, Node.js, Express.js, REST API
+        </li>
+        <li><strong>Mobile:</strong> Flutter, GetX, Riverpod</li>
+        <li><strong>Database:</strong> PostgreSQL, MySQL, SQLite, Supabase, Firebase</li>
+        <li><strong>Infrastructure &amp; Tools:</strong> Docker, Linux, Git, GitHub, Vercel, Postman, Figma, WebSocket</li>
+        <li><strong>Language:</strong> Bahasa Indonesia, English (Intermediate &ndash; EPRT Score 487)</li>
+      </ul>
+    </section>
+  </body>
+</html>

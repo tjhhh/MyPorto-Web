@@ -32,6 +32,27 @@ export const hikePassWebsiteProjectData: ProjectDetailPageData = {
   },
   overview: {
     title: "Latar Belakang & Solusi Proyek",
+    lead: "HikePass Web mengotomatisasi verifikasi izin masuk, pemantauan kuota harian, serta pencatatan status check-in dan check-out pendaki di gerbang pos gunung secara real-time.",
+    pillars: [
+      {
+        tag: "SPA",
+        title: "Dashboard Pos Vue 3",
+        summary:
+          "Antarmuka Single Page Application mempermudah petugas memeriksa status pendaki aktif tanpa muat ulang halaman.",
+      },
+      {
+        tag: "Core API",
+        title: "Laravel Transaksional",
+        summary:
+          "Memproses autentikasi OTP, reservasi kuota, check-in/check-out, dan riwayat pendakian secara atomic.",
+      },
+      {
+        tag: "Content API",
+        title: "Express Throughput Tinggi",
+        summary:
+          "Menyajikan paket wisata dan berita keselamatan secara terpisah agar beban transaksi gerbang tetap ringan.",
+      },
+    ],
     paragraphs: [
       "TANTANGAN: Pengelolaan perizinan keamanan pendaki gunung di pos gerbang masuk sering mengalami penumpukan antrean karena proses administrasi manual. Ditambah lagi, pelacakan log perlengkapan bawaan, status check-in/check-out aktif, dan riwayat pendakian yang terfragmentasi menyulitkan petugas memantau keselamatan pendaki secara real-time.",
       "SOLUSI: HikePass mengotomatisasi siklus keselamatan pendakian dari hulu ke hilir. Menggunakan antarmuka SPA berbasis Vue 3 yang responsif, beban operasional didistribusikan ke dua API backend: Laravel untuk memproses transaksi sensitif (Autentikasi OTP, Reservasi, Check-in/Check-out, dan Riwayat Pendakian), serta Node.js Express untuk menyajikan konten dinamis ber-throughput tinggi (Paket Wisata dan Berita/Event)."

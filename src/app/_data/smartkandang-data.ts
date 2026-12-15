@@ -39,19 +39,44 @@ export const smartKandangProjectData: ProjectDetailPageData = {
     secondaryAction: { label: "", href: "" },
   },
   overview: {
-    title: "Pemantauan Telemetri Real-Time, Arsitektur Modular & Control Plane Terisolasi",
+    title: "Telemetri Real-Time Lintas Platform & Ops Terisolasi",
+    lead: "SmartKandang memudahkan peternak memantau suhu, kelembapan, dan kadar gas amonia secara real-time lewat browser desktop maupun aplikasi Android, lengkap dengan peringatan otomatis saat sensor melewati batas aman.",
+    pillars: [
+      {
+        tag: "Web",
+        title: "Dashboard & DevOps UI",
+        summary:
+          "Next.js App Router (route-groups) untuk telemetri real-time, grafik rentang tanggal, chatbot kandang, dan kontrol rilis.",
+      },
+      {
+        tag: "Android",
+        title: "Mobile Parity & Alert",
+        summary:
+          "Flutter Layered Architecture dengan 14 domain Provider, GetIt DI, dan notifikasi threshold langsung via FCM.",
+      },
+      {
+        tag: "Backend",
+        title: "Modular Domain API",
+        summary:
+          "NestJS 15 modul domain di atas PostgreSQL agar telemetri, alert, dan integrasi AI tetap terpisah rapi.",
+      },
+      {
+        tag: "DevOps",
+        title: "Isolated Control Plane",
+        summary:
+          "Stack Docker terpisah (docker-compose.ops.yml) dan Cloudflare Tunnel agar rollback tetap berjalan meski aplikasi utama crash.",
+      },
+    ],
     paragraphs: [
-      "SmartKandang dirancang agar peternak dan pengelola kandang dapat memantau suhu, kelembapan, dan kadar gas amonia dengan antarmuka yang bersih, nyaman dibaca, dan mudah digunakan baik dari browser desktop maupun aplikasi Android.",
-      "TANTANGAN: Sistem membutuhkan konsistensi fitur antara dashboard web dan aplikasi Android, pengiriman peringatan seketika ketika sensor melewati batas aman, integrasi fitur chatbot kondisi kandang tanpa mencampurkan tanggung jawab manajemen model AI, serta mekanisme deployment mandiri yang tidak lumpuh ketika backend aplikasi utama gagal boot atau kuota registry container habis.",
-      "SOLUSI: Saya membangun web dashboard Next.js (App Router route-groups) dan backend NestJS (15 modul domain) di atas PostgreSQL, aplikasi mobile Flutter berarsitektur Layered Architecture dengan 14 domain Provider terpisah dan GetIt DI plus Firebase Cloud Messaging (FCM), mengintegrasikan antarmuka chatbot ke web dan mobile, serta menghadirkan web DevOps Control Plane terisolasi di atas Docker dan Cloudflare Tunnel.",
+      "SmartKandang memudahkan peternak memantau suhu, kelembapan, dan kadar gas amonia secara real-time lewat browser desktop maupun aplikasi Android, lengkap dengan peringatan otomatis saat sensor melewati batas aman.",
     ],
   },
   challenge: {
     title: "Konsistensi State Lintas Platform & Isolasi Siklus Rilis Produksi",
     problem:
-      "Menjaga ratusan komponen pemantauan real-time, grafik riwayat berbasis tanggal, serta state autentikasi tetap terpisah rapi di web maupun Android sering memicu ketergantungan antar-fitur. Di sisi operasional, menempatkan pipeline deploy pada container atau database yang sama dengan aplikasi utama berisiko melumpuhkan akses rollback saat terjadi crash loop, sementara registry GHCR membatasi build minutes dan kuota.",
+      "Memisahkan komponen pemantauan real-time, grafik riwayat tanggal, dan state autentikasi di web serta Android rawan memicu ketergantungan antar-fitur. Di sisi operasional, menaruh pipeline deploy pada container atau database yang sama dengan aplikasi utama berisiko melumpuhkan rollback saat crash loop, sementara GHCR membatasi build minutes dan kuota.",
     solution:
-      "Pada backend NestJS diterapkan Feature-Based Modular Architecture (15 modul + shared common/), pada web Next.js diterapkan Route-Group & Component Modularity, dan pada mobile Flutter diterapkan Layered Architecture dengan GetIt serta 14 ChangeNotifier Providers terpisah per domain. Untuk rilis, dibangun DevOps Center terisolasi di stack docker-compose.ops.yml dan database smartkandang_ops (11 model Prisma) bersama devops-agent Pure Node.js ESM dan Zero-GHCR Git Runner lokal.",
+      "Saya membagi batas domain secara tegas: 15 modul fitur di NestJS, route-group modular di Next.js, serta Layered Architecture dengan 14 ChangeNotifier Providers dan GetIt di Flutter. Untuk rilis, DevOps Center diisolasi ke stack docker-compose.ops.yml dan database smartkandang_ops (11 model Prisma) bersama devops-agent Pure Node.js ESM dan Zero-GHCR Git Runner lokal.",
     bullets: [
       "Fault Isolation & 0-Retry Auto-Rollback: Stack dan database terpisah dengan Mutex Lock memastikan rollback otomatis ke versi stabil saat healthcheck gagal.",
       "Zero-GHCR Git Runner & Pure Node.js Agent: Agen ESM tanpa dependensi npm menarik source via git pull, menjalankan docker compose build lokal, dan mengalirkan live 4-stage stepper ke UI.",
@@ -59,6 +84,73 @@ export const smartKandangProjectData: ProjectDetailPageData = {
     ],
     result:
       "Platform pemantauan berjalan konsisten antara web dan Android dengan alur rilis dan pemulihan mandiri yang dapat diuji lebih dulu melalui toggle simulateHealthcheckFail sebelum deploy nyata.",
+    flowSimulation: {
+      heading: "Release & auto-rollback proof",
+      description:
+        "Bandingkan alur rilis normal dengan mekanisme pemulihan otomatis saat toggle simulateHealthcheckFail diaktifkan di DevOps Control Plane.",
+      normalLabel: "Normal release",
+      failureLabel: "Simulate healthcheck fail",
+      normalSteps: [
+        {
+          step: "01",
+          label: "Git pull & lock",
+          status: "ok",
+          detail:
+            "devops-agent Pure Node.js ESM mengunci Mutex Lock dan menarik commit terbaru dengan Ephemeral PAT.",
+        },
+        {
+          step: "02",
+          label: "Local Docker build",
+          status: "ok",
+          detail:
+            "Zero-GHCR Git Runner membangun image lokal tanpa memakai kuota build minutes atau container registry eksternal.",
+        },
+        {
+          step: "03",
+          label: "Healthcheck probe",
+          status: "ok",
+          detail:
+            "Container baru lolos pengecekan healthcheck pada stack utama sementara stack ops tetap terisolasi.",
+        },
+        {
+          step: "04",
+          label: "Production active",
+          status: "ok",
+          detail:
+            "Traffic Cloudflare Tunnel melayani rilis baru, status dicatat ke database smartkandang_ops, dan lock dilepas.",
+        },
+      ],
+      failureSteps: [
+        {
+          step: "01",
+          label: "Git pull & lock",
+          status: "ok",
+          detail:
+            "devops-agent mengunci Mutex Lock dan mencatat snapshot revisi stabil terakhir di database smartkandang_ops.",
+        },
+        {
+          step: "02",
+          label: "Local Docker build",
+          status: "ok",
+          detail:
+            "Image rilis kandidat selesai dibangun lokal dan dijalankan untuk verifikasi pra-tayang.",
+        },
+        {
+          step: "03",
+          label: "Healthcheck failed",
+          status: "fail",
+          detail:
+            "simulateHealthcheckFail (atau crash boot nyata) memicu kegagalan probe; kebijakan 0-Retry langsung menghentikan rilis.",
+        },
+        {
+          step: "04",
+          label: "0-Retry auto-rollback",
+          status: "recover",
+          detail:
+            "Control Plane di docker-compose.ops.yml tetap hidup dan otomatis mengembalikan layanan ke versi stabil terakhir.",
+        },
+      ],
+    },
   },
   techStack: [
     {

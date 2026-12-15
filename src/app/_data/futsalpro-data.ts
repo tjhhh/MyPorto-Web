@@ -32,6 +32,27 @@ export const futsalProProjectData: ProjectDetailPageData = {
   },
   overview: {
     title: "Modernisasi Ekosistem Futsal Amatir",
+    lead: "FutsalPro menggantikan proses pemesanan lapangan futsal manual lewat chat menjadi sistem booking real-time dengan validasi jadwal di tingkat database, verifikasi KYC venue, serta pengelolaan turnamen lokal.",
+    pillars: [
+      {
+        tag: "Booking",
+        title: "Validasi Slot Real-Time",
+        summary:
+          "Ketersediaan jam divalidasi langsung di PostgreSQL agar konflik double booking tidak terjadi.",
+      },
+      {
+        tag: "Trust",
+        title: "Verifikasi KYC Lapangan",
+        summary:
+          "Sistem KYC menjamin keaslian venue dan pengelola sebelum lapangan tampil di katalog pemain.",
+      },
+      {
+        tag: "Tournament",
+        title: "Bracket & Pencairan Dana",
+        summary:
+          "Penyelenggara turnamen mendapat pembuatan bracket otomatis serta alur pencairan dana terstruktur.",
+      },
+    ],
     paragraphs: [
       "FutsalPro lahir sebagai jawaban atas kesulitan para pemain futsal dalam mencari lapangan yang kosong serta proses pemesanan yang masih manual lewat chat.",
       "Dengan sistem booking real-time yang memvalidasi ketersediaan jam secara presisi di tingkat database, double booking dapat dihindari sepenuhnya. Platform ini juga menyediakan sistem KYC (Know Your Customer) untuk menjamin keaslian lapangan yang terdaftar, serta sistem bracket turnamen otomatis dan pencairan dana bagi penyelenggara (organizer) untuk memajukan turnamen lokal.",
